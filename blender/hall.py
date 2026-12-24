@@ -129,30 +129,30 @@ phoneA=proto(slab('Screen',0,.36,.42,.72,.07,-.04,.04));
 def phone(x,y,z,rz,m,s=1): copy(phoneA,x,y,z,rz,s); copy(LIT[m],x,y,z,rz,s)
 LIT={m:proto(slab(m,0,.37,.34,.6,.05,-.055,-.035)) for m in('TileV','TileP','Packet')}
 # AMF: a round reception hall, each phone in the row for its area
-ax,ay=-11.2,5.4
+ax,ay=-11.2,4.0                                                          # keeps clear of the signalling track and of the back row's name plates
 for k in range(5):
-    r=2.0+k*.78; z=D+.35+k*.42
+    r=1.95+k*.58; z=D+.35+k*.31
     for i in range(27):
-        a=math.pi*(-.08+1.16*(i+.5)/27); box('Shell',ax+r*math.cos(a),ay+r*.8*math.sin(a),(D+z)/2,1.16*math.pi*r/27+.06,.8,z-D,.03,Matrix.Rotation(a+math.pi/2,4,'Z'))
+        a=math.pi*(-.08+1.16*(i+.5)/27); box('Shell',ax+r*math.cos(a),ay+r*.72*math.sin(a),(D+z)/2,1.16*math.pi*r/27*math.hypot(math.sin(a),.72*math.cos(a))+.05,.7,z-D,.03,Matrix.Rotation(math.atan2(.72*math.cos(a),-math.sin(a)),4,'Z'))
     n=int(9+k*4.5)
     for i in range(n):
         if random.random()<.1: continue
-        a=math.pi*(-.05+1.1*(i+.5)/n); phone(ax+r*math.cos(a),ay+r*.8*math.sin(a),z,a+math.pi/2+math.pi,'TileV' if random.random()<.3 else 'TileP',1.0)
+        a=math.pi*(-.05+1.1*(i+.5)/n); phone(ax+r*math.cos(a),ay+r*.72*math.sin(a),z,a+math.pi/2+math.pi,'TileV' if random.random()<.3 else 'TileP',1.0)
 cyl('Shell',(ax,ay-.6,D),(ax,ay-.6,D+1.0),1.0,40); cyl('GlowV',(ax,ay-.6,D+1.0),(ax,ay-.6,D+1.05),.92,40); part('AMF orb',ax,ay-.6,D+2.0); copy(message,ax,ay-.6,D+2.0,0,1.9); part('AMF tile',ax,ay+1.6,D+.8); phone(ax,ay+1.7,D+.36,0,'Packet',1.5); resume(still); ring('GlowV',ax,ay-.6,D+2.0,.95,.03,'Z')
-plate(ax,1.6,'AMF','reception',3.6)
+plate(ax,.7,'AMF','reception',3.6)
 box('Screen',-20.2,2.6,D+.06,9.6,1.0,.1); 
 for e in(-.5,.5): box('GlowV',-20.2,2.6+e,D+.12,9.6,.04,.03)
 for i in range(3 if PICTURE else 0): copy(message,-23.2+i*3,2.6,D+.62,0,1.15)                # messages from phones, passed on by the base station
 slab('Screen',-19.6,D+.75,6.4,1.25,.1,1.5,1.7); text('White','N2',-22.3,1.48,D+.52,.6); text('TileP','messages from base stations',-21.2,1.48,D+.6,.32)
 # SMF: a carousel of session cards, two tiers, one card sliding out
-sx,sy=6.8,5.2; z=plinth(sx,sy,6.6,5.2)
-cyl('Shell',(sx,sy,z),(sx,sy,z+4.3),.55,32); cyl('GlowV',(sx,sy,z+4.3),(sx,sy,z+4.36),.5,32)
+sx,sy=6.8,4.3; z=plinth(sx,sy,6.4,5.0)
+cyl('Shell',(sx,sy,z),(sx,sy,z+3.6),.55,32); cyl('GlowV',(sx,sy,z+3.6),(sx,sy,z+3.66),.5,32)
 part('SMF carousel',sx,sy,z)
 for t in range(2):
-    zz=z+.35+t*2.0; cyl('Trim',(sx,sy,zz-.12),(sx,sy,zz-.02),2.3,48)
+    zz=z+.3+t*1.66; cyl('Trim',(sx,sy,zz-.12),(sx,sy,zz-.02),2.3,48)
     for i in range(30):
         a=2*math.pi*i/30+t*.1; m='TileV' if random.random()<.25 else 'TileP'; box(m,sx+1.45*math.cos(a),sy+1.45*math.sin(a),zz+.78,1.45,.07,1.5,.03,Matrix.Rotation(a,4,'Z'))
-part('Session card',sx+.1,sy-3,z+1.3); box('Msg',sx+.1,sy-3.0,z+1.3,1.9,.1,1.5,.05); text('White','10.0.0.7',sx+.1,sy-3.07,z+1.45,.4,'CENTER'); text('White','session',sx+.1,sy-3.07,z+1.0,.28,'CENTER')
+part('Session card',sx+.1,sy-2.8,z+1.3); box('Msg',sx+.1,sy-2.8,z+1.3,1.9,.1,1.5,.05); text('White','10.0.0.7',sx+.1,sy-2.87,z+1.45,.4,'CENTER'); text('White','session',sx+.1,sy-2.87,z+1.0,.28,'CENTER')
 resume(still); plate(sx-4.6,1.6,'SMF','sessions',3.2)
 # ---- the back row: nine machines
 B=10.6; box('Deck',0,B+.7,D+1.3,47,4.6,2.6,.08); box('GlowV',0,B-1.62,D+2.5,46.6,.03,.06); D2=D+2.6

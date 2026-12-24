@@ -359,7 +359,7 @@ function frame(now){if(window.ready)pace(now-last);const dt=Math.min(.05,Math.ma
  const d=C.position.distanceTo(O.target);C.near=clamp(d*.03,.12,4);haze+=((line(cur).includes(PLACES.layers)&&step<0&&!lens?1:0)-haze)*k;S.fog.near=d+90-87*haze;S.fog.far=d+620-545*haze;C.setViewOffset(innerWidth,innerHeight,off.x,off.y,innerWidth,innerHeight);
  O.update();roam();unfold(dt);if(play){if(flow[0].visible||flow[1].visible)traffic(dt);else time+=dt}insides(dt);closeup(dt);mood(dt);hall(dt);if(step>=0)run(dt);tourTick(dt);lensTick();C.updateMatrixWorld();if(!fly||tags.length)place();if(!skip)R.render(S,C)}
 playing();size();mood(0);traffic(1);
-window.view={tale,openLens,pickLink,guide,layersReady,get lens(){return lens},get tour(){return tour},get kind(){return kind},count:()=>S.children.filter(c=>c.visible).length,go,frame,open,run,begin,list,find,matches,camera:C,controls:O,get cur(){return cur.id},roam:()=>{roaming=true},opened,info:R.info,skip:v=>skip=v,point:id=>PLACES[id].at,
+window.view={tale,hidden:(x,y,z)=>{const p=W(H(x,y,z)),d=p.distanceTo(C.position);ray.set(C.position,p.sub(C.position).normalize());const h=ray.intersectObject(groups.Hall,true).find(h=>h.object.visible);return!!h&&h.distance<d-.12},openLens,pickLink,guide,layersReady,get lens(){return lens},get tour(){return tour},get kind(){return kind},count:()=>S.children.filter(c=>c.visible).length,go,frame,open,run,begin,list,find,matches,camera:C,controls:O,get cur(){return cur.id},roam:()=>{roaming=true},opened,info:R.info,skip:v=>skip=v,point:id=>PLACES[id].at,
  where:id=>{const p=W(shape(PLACES[id]).t).project(C);return{x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight}}};
 if(!location.hash.includes('test'))R.setAnimationLoop(frame);
 }
