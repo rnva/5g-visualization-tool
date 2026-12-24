@@ -7,7 +7,8 @@ An interactive model of a 5G network. It zooms from a city street, through the b
 ## What you can do
 
 - **Zoom** by scrolling, pinching, clicking a part or using the buttons. The trail at the top shows where you are, and Esc goes one level up.
-- **Open 43 places**: the phone with its SIM, modem, antennas and five protocol layers, the base station with its antenna panel, RU, DU and CU, three server halls, every function in the core and each packet rule in the UPF.
+- **Open 50 places**: the phone with its SIM, modem, antennas and five protocol layers, the base station with its antenna panel, RU, DU and CU, three server halls, every function in the core and each packet rule in the UPF.
+- **Watch one mechanism at a time** in twelve moving close-ups: SIM keys, radio tiles, the identity check, the challenge, a policy rule, finding a function, slices, a service call, the tunnel wrapper, delay budgets, a local exit and session anchors. Seven have a control, such as "SMF 1 goes silent".
 - **Play six sequences** step by step: registration, authentication, session setup, a packet's journey, paging and handover.
 - **Search** parts and terms, such as TEID, PFCP or QoS flow. Press `/` to start.
 - **Switch on Expert** for message names, protocols and 3GPP clause numbers.

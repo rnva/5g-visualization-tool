@@ -12,7 +12,12 @@ for(const id of ids){await page.evaluate(id=>view.go(id),id);await tick(60);ok('
  const s=await page.evaluate(id=>{const v=view.where(id),p=document.getElementById('panel').lastElementChild,b=[...document.querySelectorAll('#panel>section:not([hidden])')][0].getBoundingClientRect();return{x:v.x,y:v.y,top:b.top,left:b.left,h:innerHeight,w:innerWidth,wide:document.documentElement.scrollWidth>innerWidth}},id);
  ok(id+' is in the free space '+JSON.stringify(s),s.y>40&&(phone?s.y<s.top+5&&s.x>0&&s.x<s.w:s.x<s.left&&s.x>0));ok(id+' has no sideways scroll',!s.wide)}
 for(const [id,place] of [['modem','phone'],['du','base'],['edge','internet']]){await page.evaluate(id=>view.go(id),id);await tick();ok(place+' opens',await page.evaluate(p=>view.opened(p),place)===1)}
-await page.evaluate(()=>view.go('network'));await tick();ok('all close again',await page.evaluate(()=>['phone','base','internet'].every(p=>view.opened(p)===0)));
+// every option of every close-up
+for(const id of await page.evaluate(()=>Object.keys(CLOSEUPS))){await page.evaluate(id=>view.go(id),id);await tick(60);ok(id+' stands up',await page.evaluate(id=>view.opened(id),id)===1);
+ const n=await page.locator('#options button:visible').count();ok(id+' options',n===await page.evaluate(id=>CLOSEUPS[id].options?.length||0,id));
+ for(let i=0;i<n;i++){await page.locator('#options button').nth(i).click();await tick(160);ok(id+' option '+i,await page.evaluate(([id,i])=>document.getElementById('readout').textContent===CLOSEUPS[id].options[i][1]&&document.querySelectorAll('#options button')[i].getAttribute('aria-pressed')==='true',[id,i]))}if(!n)await tick(200)}
+await page.evaluate(()=>view.go('upf'));await tick();ok('no control outside close-ups',!await page.isVisible('#try'));
+await page.evaluate(()=>view.go('network'));await tick();ok('all close again',await page.evaluate(()=>['phone','base','internet',...Object.keys(CLOSEUPS)].every(p=>view.opened(p)===0)));
 await page.click('#enter');await tick();ok('enter the core',await cur()==='core');
 await page.click('#to-upf');await tick();await page.click('#to-qer');await tick();ok('into the QER',await cur()==='qer');
 await page.keyboard.press('Escape');await tick();ok('Escape goes up',await cur()==='upf');

@@ -14,6 +14,7 @@
 <section id="search" role="dialog" aria-label="Search" hidden><div class="row top"><input id="query" type="search" placeholder="Try UPF, tunnel or paging" aria-label="Search parts and terms" autocomplete="off"><button id="closesearch">Close</button></div><div id="results"></div></section>
 <main id="panel">
 <section id="place"><div id="about" aria-live="polite"><div class="row top"><h1 id="heading"></h1><button id="more" aria-pressed="false" title="Show the technical detail">Expert</button></div><p id="text"></p></div><p id="expert" hidden></p>
+<div id="try" hidden><p id="trylabel"></p><div class="row" id="options" role="group" aria-labelledby="trylabel"></div><p id="readout" aria-live="polite"></p></div>
 <div class="row" id="actions"><button id="enter" class="main">Step inside the core</button><button id="start">See it step by step</button></div>
 <nav id="parts" aria-label="Parts you can open"></nav></section>
 <section id="menu" hidden aria-label="Step-by-step sequences"><div class="row top"><h2>See how the core works</h2><button id="closelist">Close</button></div><div id="list"></div></section>
@@ -29,6 +30,7 @@ addEventListener('unhandledrejection',e=>fail(String(e.reason&&e.reason.message|
 </script>
 <script src="places.js"></script>
 <script src="sequences.js"></script>
+<script src="closeups.js"></script>
 <script src="flat.js"></script>
 <script src="three-bundle.js"></script>
 <script src="city-model.js"></script>

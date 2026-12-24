@@ -65,7 +65,7 @@ function settle(p,word){cur=p;
  $('trail').replaceChildren(...line(p).map(q=>{const b=make('button',q.n);if(q===p)b.setAttribute('aria-current','location');b.onclick=()=>go(q);return b}));$('trail').scrollLeft=9999;
  $('heading').textContent=word?word[0]:p.h;$('text').textContent=word?word[1]:p.s;$('expert').textContent=p.x;$('expert').hidden=!expert||!!word;
  $('enter').hidden=p!==HOME;$('start').hidden=p!==HOME&&p!==CORE;$('start').className=p===CORE?'main':'';$('actions').hidden=p!==HOME&&p!==CORE;
- const row=p.parts.length?p.parts:p.up.parts;
+ let row=p.parts;for(let u=p.up;u&&row.length<3;u=u.up)row=[...new Set([...row,...u.parts])];control(p);
  $('parts').replaceChildren(...row.map(q=>{const b=make('button',q.n);b.id='to-'+q.id;b.setAttribute('aria-pressed',q===p);b.onclick=()=>go(q);return b}));
  pins();show3d()}
 // Zooming by hand also moves you in and out of places, once you are close enough or far enough.
@@ -130,6 +130,25 @@ function insides(){const inside=line(cur),deep=step<0&&inside.includes(PLACES.ph
   parcel.position.copy(W([-86.22,-21.79,6.7+z]));parcelRings.forEach((m,i)=>m.visible=z<5.2-2.5*i)}
  const sweep=step<0&&cur.id==='antenna';beams.forEach((m,i)=>{m.visible=sweep&&opened('base')>.6;m.material.opacity=still?.14:.05+.4*Math.max(0,1-Math.abs((time*1.6%9)-i-.5))});
  const outside=step<0&&(!cur.up||cur.up===HOME);beam.visible=outside;for(const m of ripples)m.visible=outside}
+// ---- close-ups: exhibits that show one mechanism. What each one does is in closeups.js.
+const bits={},stages={};let option=0,since=0;
+function control(p){const c=CLOSEUPS[p.id];option=since=0;$('try').hidden=!c?.options;if(!c?.options)return;$('trylabel').textContent=c.label;
+ const pick=k=>{option=k;since=0;[...$('options').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k));$('readout').textContent=c.options[k][1]};
+ $('options').replaceChildren(...c.options.map((o,k)=>{const b=make('button',o[0]);b.onclick=()=>pick(k);return b}));pick(0)}
+const balls=[0,1,2,3].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14),new THREE.MeshStandardMaterial({roughness:.4}));m.visible=false;return m});
+const cords=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1,12),new THREE.MeshStandardMaterial({color:ORANGE,emissive:ORANGE,emissiveIntensity:.4}));m.visible=false;return m});
+const tiles=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({roughness:.5}),16);tiles.visible=false;tiles.frustumCulled=false;const tint=new THREE.Color();
+const kit={ease:k=>smooth(clamp(k,0,1)),
+ shift(n,x=0,y=0,z=0){const b=bits[n];b.o.position.copy(b.at).add(W([x,y,z]))},
+ show(n,on){bits[n].o.visible=!!on},
+ grow(n,k){bits[n].o.visible=k>.01;bits[n].o.scale.setScalar(Math.max(.01,k))},
+ wide(n,k){bits[n].o.scale.x=Math.max(.004,k)},
+ dim(n,on){bits[n].o.traverse(o=>{if(!o.isMesh)return;if(!o.userData.own){o.userData.own=1;o.material=o.material.clone();o.userData.c=o.material.color.clone();o.userData.e=o.material.emissiveIntensity}o.material.color.copy(o.userData.c).multiplyScalar(on?.22:1);o.material.emissiveIntensity=on?0:o.userData.e})},
+ ball(i,x,y,z,c=ORANGE,on=true){const b=balls[i];b.visible=on;b.position.copy(W([x,y,z]));b.material.color.set(c);b.material.emissive.set(c);b.material.emissiveIntensity=.4},
+ cord(i,a,b,on=true){const m=cords[i],p=W(a),q=W(b);m.visible=on;m.position.copy(p).lerp(q,.5);m.scale.y=p.distanceTo(q);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),q.sub(p).normalize())},
+ tile(i,x,y,z,w,d,h,c){M4.compose(W([x,y,z]),Q.identity(),one.set(w,h,d));tiles.setMatrixAt(i,M4);tiles.setColorAt(i,tint.set(c));tiles.visible=true;tiles.instanceMatrix.needsUpdate=tiles.instanceColor.needsUpdate=true}};
+function closeup(dt){for(const m of[...balls,...cords,tiles])m.visible=false;const c=step<0&&CLOSEUPS[cur.id],stage=stages[cur.id];if(!c||!stage||opened(cur.id)<.5)return;
+ if(balls[0].parent!==stage)stage.add(...balls,...cords,tiles);if(play)since+=dt;c.tick(kit,still?c.rest:since,option)}
 let time=0;const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),one=new THREE.Vector3(),fwd=new THREE.Vector3(0,0,1),dir=new THREE.Vector3(),pos=new THREE.Vector3();
 function traffic(dt){time+=dt;const n=[0,0],far=C.position.distanceTo(O.target),big=clamp(far/75,cur.id==='fibre'?.85:.32,2.1)      // wider than the fibre, so that you see them pass
 ;
@@ -147,10 +166,11 @@ function show3d(){const seq=step>=0,core=seq||inCore(cur);
 async function model(name){const text=atob(window[name]);window[name]=null;const a=new Uint8Array(text.length);for(let i=0;i<a.length;i++)a[i]=text.charCodeAt(i);
  return new GLTFLoader().parseAsync(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),'')}
 // Parts that open as you come closer. How far each one moves is set in Blender (see blender/insides.py).
-function unfold(dt){let moved=false;for(const id of['phone','base','internet']){const want=step<0&&line(cur).includes(PLACES[id])?1:0,was=opened(id);if(was===want)continue;moved=true;open01[id]=still||dt===0?want:clamp(was+Math.sign(want-was)*dt/1.3,0,1)}
+function unfold(dt){let moved=false;for(const id of new Set(movers.map(m=>m.place))){const want=step<0&&line(cur).includes(PLACES[id])?1:0,was=opened(id);if(was===want)continue;moved=true;open01[id]=still||dt===0?want:clamp(was+Math.sign(want-was)*dt/1.3,0,1)}
  if(!moved)return;for(const m of movers){const k=smooth(opened(m.place));if(m.by)m.o.position.copy(m.at).addScaledVector(m.by,k);if(m.turn)m.o.rotation.y=m.turn*k;if(m.grow){m.o.visible=k>0;m.o.scale.setScalar(Math.max(.001,k))}}
  if(!R.shadowMap.autoUpdate)R.shadowMap.needsUpdate=true}
-const cityReady=Promise.all([model('CITY'),model('INSIDES')]).then(([g,inner])=>{
+const cityReady=Promise.all(['CITY','INSIDES','EXHIBITS'].map(model)).then(([g,inner,shows])=>{
+ shows.scene.traverse(o=>{const m=/^([a-z]+)_(\w+)$/.exec(o.name);if(m&&!o.isMesh&&CLOSEUPS[m[1]])bits[o.name]={o,at:o.position.clone()};if(/^Show_/.test(o.name))stages[o.name.slice(5)]=o});inner.scene.add(shows.scene);
  inner.scene.traverse(o=>{const u=o.userData;if(u.place)movers.push({o,place:u.place,at:o.position.clone(),by:u.open&&W(u.open),turn:u.turn,grow:u.grow});if(u.grow){o.visible=false;o.scale.setScalar(.001)}
   if(!o.isMesh)return;const glass=o.material.name==='InGlass';if(glass)Object.assign(o.material,{transparent:true,opacity:.34,depthWrite:false});o.castShadow=o.receiveShadow=!glass});S.add(inner.scene);
  for(const e of[...g.scene.children]){groups[e.name.replace(/_/g,' ')]=e;
@@ -253,7 +273,7 @@ let last=performance.now();
 function frame(now){if(window.ready)pace(now-last);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
  if(fly)travel(dt);const k=still?1:Math.min(1,dt*5);free();off.x+=(off.tx-off.x)*k;off.y+=(off.ty-off.y)*k;
  const d=C.position.distanceTo(O.target);C.near=clamp(d*.03,.12,4);S.fog.near=d+90;S.fog.far=d+620;C.setViewOffset(innerWidth,innerHeight,off.x,off.y,innerWidth,innerHeight);
- O.update();roam();unfold(dt);if(play){if(mix)mix.update(dt);if(flow[0].visible)traffic(dt);else time+=dt}insides();if(step>=0)run(dt);C.updateMatrixWorld();if(!fly||tags.length)place();if(!skip)R.render(S,C)}
+ O.update();roam();unfold(dt);if(play){if(mix)mix.update(dt);if(flow[0].visible)traffic(dt);else time+=dt}insides();closeup(dt);if(step>=0)run(dt);C.updateMatrixWorld();if(!fly||tags.length)place();if(!skip)R.render(S,C)}
 playing();size();traffic(1);
 window.view={go,frame,open,run,begin,list,find,matches,camera:C,controls:O,get cur(){return cur.id},roam:()=>{roaming=true},opened,info:R.info,skip:v=>skip=v,point:id=>PLACES[id].at,
  where:id=>{const p=W(shape(PLACES[id]).t).project(C);return{x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight}}};
