@@ -11,7 +11,8 @@ const ids=await page.evaluate(()=>Object.keys(PLACES));
 for(const id of ids){await page.evaluate(id=>view.go(id),id);await tick(60);ok('go '+id,await cur()===id);
  const s=await page.evaluate(id=>{const v=view.where(id),p=document.getElementById('panel').lastElementChild,b=[...document.querySelectorAll('#panel>section:not([hidden])')][0].getBoundingClientRect();return{x:v.x,y:v.y,top:b.top,left:b.left,h:innerHeight,w:innerWidth,wide:document.documentElement.scrollWidth>innerWidth}},id);
  ok(id+' is in the free space '+JSON.stringify(s),s.y>40&&(phone?s.y<s.top+5&&s.x>0&&s.x<s.w:s.x<s.left&&s.x>0));ok(id+' has no sideways scroll',!s.wide)}
-await page.evaluate(()=>view.go('network'));await tick();
+for(const [id,place] of [['modem','phone'],['du','base'],['edge','internet']]){await page.evaluate(id=>view.go(id),id);await tick();ok(place+' opens',await page.evaluate(p=>view.opened(p),place)===1)}
+await page.evaluate(()=>view.go('network'));await tick();ok('all close again',await page.evaluate(()=>['phone','base','internet'].every(p=>view.opened(p)===0)));
 await page.click('#enter');await tick();ok('enter the core',await cur()==='core');
 await page.click('#to-upf');await tick();await page.click('#to-qer');await tick();ok('into the QER',await cur()==='qer');
 await page.keyboard.press('Escape');await tick();ok('Escape goes up',await cur()==='upf');

@@ -23,14 +23,15 @@
 </main>
 <script>
 // Say what went wrong instead of waiting silently.
-function fail(why){const l=document.getElementById('load');if(l){l.textContent='The 3D view could not start: '+why;l.setAttribute('role','alert')}}
+function fail(why){if(document.getElementById('load')&&window.flat)flat(why);console.warn('3D view:',why)}
 addEventListener('error',e=>{if(e.message)fail(e.message);else if(e.target.tagName==='SCRIPT')fail('a file did not load')},true);
 addEventListener('unhandledrejection',e=>fail(String(e.reason&&e.reason.message||e.reason)));
 </script>
-<script src="three-bundle.js"></script>
 <script src="places.js"></script>
 <script src="sequences.js"></script>
+<script src="flat.js"></script>
+<script src="three-bundle.js"></script>
 <script src="city-model.js"></script>
 <script src="app.js"></script>
-<script src="core-board-model.js" async onload="boardReady()"></script>
+<script src="core-board-model.js" async onload="window.boardReady&&boardReady()"></script>
 </body></html>

@@ -19,7 +19,7 @@ button:disabled{opacity:.4;cursor:default}
 #bar{position:fixed;z-index:3;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
 #trail,.tools{display:flex;pointer-events:auto;background:var(--card);border-radius:12px}
 #trail{overflow-x:auto;scrollbar-width:none}
-#trail button,.tools button{background:none;padding:0 10px;white-space:nowrap}
+#trail button{flex:none}#trail button,.tools button{background:none;padding:0 10px;white-space:nowrap}
 #trail button+button::before{content:"›";margin:0 10px 0 -8px;color:var(--soft);font-weight:400}
 #trail button[aria-current]{color:var(--ink);font-weight:700}#trail button:not([aria-current]){color:var(--soft)}
 .tools{flex:none}.tools button{display:flex;align-items:center;gap:6px;min-width:44px;justify-content:center}
@@ -56,3 +56,17 @@ h1{font-size:21px}#about .top{margin-bottom:6px;align-items:flex-start}#about .t
  h1{font-size:25px}#list{grid-template-columns:1fr}
  #search{top:14px;right:16px}
 }
+
+/* the flat version, for devices without 3D */
+body.flat{overflow:auto}
+#flat{max-width:860px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:14px}
+#flat h1{font-size:28px}#flat h2{font-size:20px;margin-top:8px}
+.chain{display:flex;flex-direction:column;gap:22px}.chain>*{position:relative}
+.chain>*+*::before{content:"";position:absolute;left:28px;top:-22px;height:22px;width:4px;background:#e0590c}
+.chain>button,.deck{background:#fff;text-align:left}.deck{border-radius:10px;padding:10px;display:grid;gap:8px}
+.deck .row{align-items:center;padding:8px;border-radius:8px;border-left:4px solid var(--violet)}.deck .data{border-color:#e0590c}.deck span{font-size:14px;width:84px}
+.chain button[aria-pressed=true]{background:var(--ink);color:#fff}
+.detail{background:#fff;border-radius:12px;padding:16px;display:grid;gap:10px}
+#flat summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}#flat li{margin:0 0 10px}#flat li b{display:block}
+#flat dl{margin:0}#flat dt{font-weight:600}#flat dd{margin:0 0 10px}
+@media (min-width:760px){.chain{flex-direction:row;align-items:center}.chain>.deck{flex:1}.chain>*+*::before{left:-22px;top:calc(50% - 2px);width:22px;height:4px}}

@@ -148,28 +148,27 @@ for i,x in enumerate(XC):
         k=(i,j)
         if k==(0,0) or k==(0,1): pave(x,y,'CityPave')
         elif k==(2,1): pave(x,y,'CityGrass')
-        else: pave(x,y); street_trees(x,y)
+        else: pave(x,y); street_trees(x,y,'s' if k==(3,2) else ())      # the central unit needs a clear view
 quad(-69.5,-25.5,(3.4,5.0,4.6,6.4)); quad(-52.5,-25.5,(5.0,3.2,3.4,4.8)); quad(-35.5,-25.5,(3.6,4.8,6.4,8.0))
-quad(-69.5,-8.5,(5.2,3.4,8.0,6.6)); quad(-35.5,-8.5,(4.8,6.6,9.6,8.0))
+quad(-69.5,-8.5,(5.2,3.4,8.0,6.6)); quad(-35.5,-8.5,(4.8,5.0,3.4,3.4))
 quad(-86.5,8.5,(8.0,9.6,11.2,12.8)); quad(-69.5,8.5,(11.2,8.0,14.4,9.6))
-quad(-35.5,8.5,(9.6,11.2,12.8,14.6)); quad(-86.5,25.5,(11.2,14.4,12.8,16.0)); quad(-52.5,25.5,(12.8,9.6,17.6,14.4))
+quad(-35.5,8.5,(0,11.2,12.8,14.6)); quad(-86.5,25.5,(11.2,14.4,12.8,16.0)); quad(-52.5,25.5,(12.8,9.6,17.6,14.4))
 tower(-69.5,25.5,7.4,19,'CityD','tall'); tower(-35.5,25.5,7.8,24,'CityB','grid')
 # base station building, cable tray on its street wall
 BH=9.4; building(MX,8.2,9.6,9.4,BH,'CityD','grid',busy=False)
 BZ=Z0+.16+BH; BYF=8.2-4.7
-def mast(x,y,z,h):
+def mast(x,y,z,h,panels=3):
     box('CityMetal',x,y,z,1.3,1.3,.18); tube('CityMetal',(x,y,z),(x,y,z+h),.16,16)
     for i in range(3):
         a=i*2*math.pi/3-math.pi/2; c,s=math.cos(a),math.sin(a)
         for dz in(.45,1.75): tube('CityMetal',(x,y,z+h-3+dz+.6),(x+.62*c,y+.62*s,z+h-3+dz+.6),.06,8)
         tube('CityDark',(x+.62*c,y+.62*s,z+h-3),(x+.62*c,y+.62*s,z+h),.06,8)
-        box('CityWhite',x+.86*c,y+.86*s,z+h-3,.26,.9,2.9,a,True); box('CityDark',x+.6*c,y+.6*s,z+h-2.4,.24,.62,1.1,a,True)
+        if i>=3-panels: box('CityWhite',x+.86*c,y+.86*s,z+h-3,.26,.9,2.9,a,True); box('CityDark',x+.6*c,y+.6*s,z+h-2.4,.24,.62,1.1,a,True)
         for q in range(6): box('CityMetal',x+.47*c,y+.47*s,z+h-2.32+q*.17,.06,.6,.05,a)
     for i in range(3):
         a=i*2*math.pi/3+.5; tube('CityMetal',(x,y,z+h*.55),(x+2.2*math.cos(a),y+2.2*math.sin(a),z),.045,6)
     for i in range(int(h/.45)-6): box('CityMetal',x+.2,y,z+.3+i*.45,.24,.3,.035)
-MZ=BZ+9; mast(MX,7.2,BZ,10)
-for a in(-3.2,-1.9): box('CityWhite',MX+a,9.3,BZ,1.0,.8,1.5); box('CityDark',MX+a,8.88,BZ+.25,.7,.03,1.0)
+MZ=BZ+9; mast(MX,7.2,BZ,10,2)                                          # insides.py makes the panel that opens
 box('CityMetal',MX+2.8,9.6,BZ,2.2,1.6,1.2)
 for a,m,yb in((-.35,'CityViolet',-.75),(0,'CityOrange',-1.45),(.35,'CityOrange',-1.85)):
     X=MX+a; p=[(X,7.2,BZ+.3),(X,BYF-.12,BZ+.55),(X,BYF-.12,Z0+.3),(X,yb,Z0-.95)]
@@ -182,12 +181,14 @@ V=[(MX+3.6*math.cos(t)*.95,-11.6+1.7*math.sin(t),Z0+.18) for t in [i*2*math.pi/3
 for i in range(36): poly('CityPave',[V[i],V[(i+1)%36],(V[(i+1)%36][0]*1+(V[(i+1)%36][0]-MX)*.07,-11.6+(V[(i+1)%36][1]+11.6)*1.12,Z0+.2),(V[i][0]+(V[i][0]-MX)*.07,-11.6+(V[i][1]+11.6)*1.12,Z0+.2)])
 for x,y in((-57.4,-13.4),(-57.2,-10.6),(-47.6,-13.3),(-48.0,-10.6),(-57.6,-4.0),(-55.5,-6.4),(-50.2,-6.2),(-47.5,-4.2),(-52.8,-3.8),(-47.8,-6.8),(-57.3,-6.7)): tree(x,y,1.05)
 for x in(-55,-50.5): box('CityE',x,-9.75,Z0+.5,1.3,.4,.08,bottom=True); box('CityDark',x,-9.75,Z0+.16,1.0,.1,.34)
-# plaza with the giant phone
+# plaza for the giant phone, which insides.py makes
 for r in(5.9,4.6):
     pts=[(-86.5+r*math.cos(t),-17+r*math.sin(t),Z0+(.2 if r>5 else .5)) for t in [i*2*math.pi/64 for i in range(64)]]; poly('CityD',pts)
     for i in range(64): a,b=pts[i],pts[(i+1)%64]; poly('CityB',[(a[0],a[1],Z0),(b[0],b[1],Z0),b,a])
 for a in range(9):
-    t=math.pi*.05+a*math.pi/8*.9; tree(-86.5+9.2*math.cos(t),-15.5+8.6*math.sin(t),.95)
+    t=math.pi*.05+a*math.pi/8*.9
+    if a in(0,7,8): continue                                          # room for the opened phone
+    tree(-86.5+9.2*math.cos(t),-15.5+8.6*math.sin(t),.95)
 for i in range(16): person(-86.5+random.uniform(-7,7),-17+random.choice((-1,1))*random.uniform(6.6,9))
 # streets: markings, lamps, traffic
 for y in(-17,17):
@@ -263,7 +264,8 @@ RACK=flush('Fibre rack')
 # ---------------------------------------------------------------- internet: edge, regional and national halls
 plinth(27,96,-24,44); sheet('CityBase',27.2,95.8,-23.8,43.8,Z0,1.7)
 def hall(x,y,w,d,h):
-    box('CityB',x,y,Z0,w,d,.5); box('CityD',x,y,Z0+.5,w-.5,d-.5,h)
+    box('CityB',x,y,Z0,w,d,.5)                                        # walls only: insides.py adds the racks and the roof
+    for q in(-1,1): box('CityD',x,y+q*(d/2-.35),Z0+.5,w-.5,.2,h); box('CityD',x+q*(w/2-.35),y,Z0+.5,.2,d-.9,h)
     n=int(w/.8)
     for i in range(n):
         a=x-w/2+.6+i*(w-1.2)/max(1,n-1)
@@ -272,10 +274,6 @@ def hall(x,y,w,d,h):
         a=y-d/2+.6+i*.8
         if a<y+d/2-.4:
             for q in(-1,1): box('CityB',x+q*(w/2-.2),a,Z0+.5,.2,.3,h-.4)
-    nx,ny=int(w/3),int(d/3)
-    for i in range(nx):
-        for j in range(ny):
-            a,b=x-w/2+w*(i+.5)/nx,y-d/2+d*(j+.5)/ny; box('CityMetal',a,b,Z0+.5+h,2.0,2.0,.7); tube('CityDark',(a,b,Z0+1.2+h),(a,b,Z0+1.32+h),.75,18)
 HALLS=[(44,-12,10,8,3.4),(57,7,16,12,4.4),(77,28,26,18,5.4)]
 for h in HALLS: hall(*h)
 box('CityDark',38.4,-.6,Z0,1.8,8,1.2); box('CityMetal',38.4,-.6,Z0+1.2,1.6,7.8,.06)
@@ -284,25 +282,6 @@ for h in HALLS:                                                       # fibre fr
     tube('CityOrange',(39.2,y0,Z0+.09),(xe,y0,Z0+.09),.09,8); tube('CityOrange',(xe,y0,Z0+.09),(xe,ye,Z0+.09),.09,8)
 for x,y in((31,-20),(35,-21),(47,-20),(60,-18),(66,-6),(88,8),(60,24),(48,22),(34,18),(32,28),(56,36),(92,-10),(72,-15),(90,-2),(33,10)): tree(x,y,1.3,Z0)
 NET=flush('Internet')
-# giant phone: a few bevelled parts
-def part(m,loc,size,bev,seg=5):
-    bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=size; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-    for k in list(o.users_collection):k.objects.unlink(o)
-    city.objects.link(o); o.data.materials.append(M[m])
-    if bev: b=o.modifiers.new('B','BEVEL'); b.width=bev; b.segments=seg; b.limit_method='ANGLE'; bpy.context.view_layer.objects.active=o; o.select_set(True); bpy.ops.object.modifier_apply(modifier='B')
-    for p in o.data.polygons:p.use_smooth=True
-    o.data.set_sharp_from_angle(angle=.6)
-    o.data.transform(Matrix.Translation((-86.5+SHIFT,-17,Z0+7.6))@Matrix.Rotation(-.42,4,'Z')@Matrix.Rotation(-.2,4,'X')@Matrix.Translation(loc)); o.name=o.data.name='Phone '+m; o.parent=CITY; objs.append(o); return o
-part('CityDark',(0,0,0),(6.6,.72,13.4),.32); part('CityMetal',(0,.0,0),(6.68,.5,13.48),.22); part('CityDark',(0,-.36,0),(6.1,.06,12.9),.02,2)
-part('CityWhite',(0,-.4,5.6),(1.3,.02,.24),0)
-for m,z,h,w,x in(('CityOrange',2.6,3.2,5.5,0),('CityWhite',.45,.32,5.5,0),('CityC',-.35,.26,4.0,-.75),('CityC',-.95,.26,4.6,-.45),('CityB',-3.2,2.6,2.6,-1.45),('CityB',-3.2,2.6,2.6,1.45)): part(m,(x,-.4,z),(w,.03,h),0)
-o=part('CityWhite',(0,-.43,2.6),(1.2,.02,1.3),0)                     # play triangle: pull the right edge to a point
-_T=Matrix.Translation((-86.5+SHIFT,-17,Z0+7.6))@Matrix.Rotation(-.42,4,'Z')@Matrix.Rotation(-.2,4,'X')
-for v in o.data.vertices:
-    q=_T.inverted()@v.co
-    if q.x>0: q.z=2.6
-    v.co=_T@q
-for p in range(3): part('CityMetal',(-1.1,.42,5.2-p*1.25) if p else (-1.1,.42,5.2),(1.0,.12,1.0),.05)
 # ---------------------------------------------------------------- bake soft contact shading into vertex colours
 S.world=bpy.data.worlds.new('World'); S.world.use_nodes=True; bg=S.world.node_tree.nodes['Background']; bg.inputs[0].default_value=(.8,.87,.95,1); bg.inputs[1].default_value=.6
 S.world.light_settings.distance=9
@@ -331,6 +310,12 @@ BOARD=HERE+'/core-board.blend'
 if os.path.exists(BOARD):
     with bpy.data.libraries.load(BOARD) as (src,dst): dst.collections=[c for c in src.collections if c not in('Set','Radio side','Phone rig')]
     for c in dst.collections: S.collection.children.link(c)
+INSIDES=HERE+'/insides.blend'                                         # closed, as you see it from outside
+if os.path.exists(INSIDES):
+    with bpy.data.libraries.load(INSIDES) as (src,dst): dst.collections=['Insides']
+    S.collection.children.link(dst.collections[0])
+    for o in dst.collections[0].all_objects:
+        if o.name.startswith('Phone layers'): o.hide_render=True
 sd=bpy.data.lights.new('Sun','SUN'); sd.energy=4.2; sd.angle=math.radians(2); sd.color=(1,.88,.72); so=bpy.data.objects.new('Sun',sd); S.collection.objects.link(so); so.rotation_euler=Vector((.72,.5,-.62)).to_track_quat('-Z','Y').to_euler()
 bpy.ops.mesh.primitive_plane_add(size=3000,location=(0,0,Z0-5.02)); f=bpy.context.object; fm=bpy.data.materials.new('Floor'); fm.use_nodes=True; fm.node_tree.nodes['Principled BSDF'].inputs[0].default_value=lin('#DDDFDD'); fm.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.95; f.data.materials.append(fm)
 def cam(n,loc,tgt,lens):

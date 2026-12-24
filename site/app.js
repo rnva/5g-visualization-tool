@@ -1,6 +1,6 @@
 // The 3D view: one scene from the city down to the rules inside the UPF.
 // Places and glossary are in places.js, the step-by-step sequences in sequences.js.
-{
+if(!can3d())flat();else{
 const {OrbitControls,GLTFLoader,RoomEnvironment}=THREE;
 const $=id=>document.getElementById(id);
 const make=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
@@ -36,7 +36,7 @@ const wide=()=>innerWidth>=900&&innerWidth>innerHeight;
 function free(){const w=innerWidth,h=innerHeight,top=64,right=wide()?384:0,bottom=wide()?0:$('panel').offsetHeight+12;
  off.tx=right/2;off.ty=(bottom-top)/2;return{x:(w-right)/w,y:Math.max(.28,(h-top-bottom)/h)}}
 const shape=v=>v.tall&&innerWidth<innerHeight?v.tall:v;
-function pose(v){const s=shape(v),{x,y}=free(),t=W(s.t),f=Math.tan(C.fov*Math.PI/360),k=v===HOME?(s===v?.42:.75):v.up?.72:.56;
+function pose(v){const s=shape(v),{x,y}=free(),t=W(s.t),f=Math.tan(C.fov*Math.PI/360),k=v.k?v.k:v===HOME?(s===v?.42:.75):v.up?.72:.56;
  const d=Math.max(s.r/(f*C.aspect*x),s.r*k/(f*y));return{t,d,p:W(s.d).normalize().multiplyScalar(d).add(t)}}
 function move(v,now,done){const q=pose(v),far=C.position.distanceTo(q.p)/Math.max(8,Math.min(q.d,C.position.distanceTo(O.target)));
  if(now||still){C.position.copy(q.p);O.target.copy(q.t);off.x=off.tx;off.y=off.ty;fly=null;if(done)done()}
@@ -55,9 +55,11 @@ function shade(p){const core=step>=0||inCore(p),size=core?25:p===HOME||p.id==='i
  for(const n of['City','Internet'])if(groups[n])groups[n].traverse(o=>{if(o.isMesh)o.castShadow=!core&&o.userData.solid});
  R.shadowMap.autoUpdate=core;R.shadowMap.needsUpdate=true}
 
+const movers=[],open01={},opened=id=>open01[id]||0;           // parts that open, and how far each place is open
+
 // ---- moving between places
 function go(p,{now,word}={}){if(typeof p==='string')p=PLACES[p];if(step>=0){step=-1;auto=false;hideAll();paint()}only('place');const deeper=line(p).length>line(cur).length;settle(p,word);roaming=false;
- if(!deeper||now)shade(p);move(p,now,()=>shade(p))}
+ if(now)unfold(0);if(!deeper||now)shade(p);move(p,now,()=>shade(p))}
 // Makes a place the current one without touching the camera.
 function settle(p,word){cur=p;
  $('trail').replaceChildren(...line(p).map(q=>{const b=make('button',q.n);if(q===p)b.setAttribute('aria-current','location');b.onclick=()=>go(q);return b}));$('trail').scrollLeft=9999;
@@ -78,10 +80,10 @@ O.addEventListener('start',()=>{fly=null;roaming=true});
 
 // ---- labels on the model
 let tags=[];
-function pins(){const list=step<0?(cur.parts.length?cur.parts:[]):[];
- $('labels').replaceChildren();tags=list.map(p=>{const i=make('i'),b=make('button',p.n);b.tabIndex=-1;b.onclick=()=>go(p);$('labels').append(i,b);return{p,i,b,at:W(p.pin),w:b.offsetWidth}})}
+function pins(){const list=step<0&&!cur.printed?cur.parts:[];
+ $('labels').replaceChildren();tags=list.map(p=>{const i=make('i'),b=make('button',p.tag||p.n);b.tabIndex=-1;b.onclick=()=>go(p);$('labels').append(i,b);return{p,i,b,at:W(p.pin),w:b.offsetWidth}})}
 function place(){const w=innerWidth,h=innerHeight,put=[],top=64,right=wide()?w-384:w,bottom=wide()?h:h-$('panel').offsetHeight-12;
- for(const t of tags){v3.copy(t.at).project(C);t.x=(v3.x+1)/2*w;t.y=(1-v3.y)/2*h;t.ok=v3.z<1&&t.x>0&&t.x<right&&t.y>top&&t.y<bottom+10}
+ for(const t of tags){v3.copy(t.at).project(C);t.x=(v3.x+1)/2*w;t.y=(1-v3.y)/2*h;t.ok=v3.z<1&&t.x>0&&t.x<right&&t.y>0&&t.y<bottom+10}
  for(const t of[...tags].sort((a,b)=>b.y-a.y)){t.b.hidden=t.i.hidden=!t.ok;if(!t.ok)continue;
   const x=clamp(t.x-t.w/2,6,right-t.w-6);let y=t.y-62;for(let again=true,n=0;again&&n<20;n++){again=false;for(const q of put)if(x<q.x+q.w+5&&q.x<x+t.w+5&&y<q.y+39&&q.y<y+39){y=q.y-39;again=true}}
   if(y<top){y=top;if(put.some(q=>x<q.x+q.w+5&&q.x<x+t.w+5&&y<q.y+39&&q.y<y+39)){t.b.hidden=t.i.hidden=true;continue}}
@@ -110,12 +112,27 @@ route(gap2(-1.5),0,3.2,6,true);web.forEach((w,i)=>route(w,0,i?6:4,8,true));
 const count=k=>routes.reduce((a,r)=>a+(r.kind===k?r.n:0),0);
 const capsule=new THREE.CapsuleGeometry(.34,.9,6,14);capsule.rotateX(Math.PI/2);
 const flow=[[capsule,ORANGE,.35],[new THREE.OctahedronGeometry(.5),VIOLET,.9]].map(([g,c,e],k)=>{const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e,roughness:.4}),count(k));m.frustumCulled=false;S.add(m);return m});
-const beam=new THREE.Mesh(new THREE.ConeGeometry(5.2,1,40,1,true),new THREE.MeshBasicMaterial({color:'#ff9a55',transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+const beam=new THREE.Mesh(new THREE.ConeGeometry(5.2,1,40,1,true),new THREE.MeshBasicMaterial({color:'#ff9a55',transparent:true,opacity:.08,depthWrite:false,side:THREE.DoubleSide,fog:false}));
 {const a=W([-60.4,6.4,17]),b=W([-93.2,-17.2,7.5]),l=a.distanceTo(b);beam.scale.y=l;beam.position.copy(a).lerp(b,.5);beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),a.clone().sub(b).normalize());S.add(beam)}
 const rippleGeo=new THREE.TorusGeometry(1,.035,8,72);
 const ripples=[0,1,2].map(i=>{const m=new THREE.Mesh(rippleGeo,new THREE.MeshBasicMaterial({color:VIOLET,transparent:true,depthWrite:false}));m.rotation.x=Math.PI/2;m.position.copy(W([-59.5,7.2,17]));m.userData.k=i/3;S.add(m);return m});
+// The packet that passes the five protocol layers and gains a ring at each one.
+const RING=['#8a63f0','#14a89a','#4f8df0','#e0a63a','#f26a1b'],LAYERS=['sdap','pdcp','rlc','mac','phy'];
+const parcel=new THREE.Group(),parcelRings=RING.map((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.5,.09,10,36),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.3,roughness:.4}));m.rotation.x=Math.PI/2;m.position.y=.52-i*.26;parcel.add(m);return m});
+{const g=new THREE.CapsuleGeometry(.34,1.15,8,20);parcel.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:ORANGE,emissive:ORANGE,emissiveIntensity:.35,roughness:.4})))}parcel.visible=false;S.add(parcel);
+// Narrow beams that take turns, as when the panel searches for phones.
+const beams=[...Array(8)].map((_,i)=>{const g=new THREE.ConeGeometry(.75,9,24,1,true);g.translate(0,-4.5,0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#ff8a3c',transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false})),a=(i-3.5)*.23;
+ m.position.copy(W([-59.5,3.45,17.1]));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),W([Math.sin(a),-Math.cos(a),-.22]).normalize());m.visible=false;S.add(m);return m});
+function insides(){const inside=line(cur),deep=step<0&&inside.includes(PLACES.phone),one=LAYERS.indexOf(cur.id);
+ parcel.visible=deep&&opened('phone')>.6;if(parcel.visible){let z;                    // height above the middle of the stack; layer i is at 5.2-2.5i
+  if(one>=0)z=5.2-2.5*one+1.05*Math.cos((still?.7:time*.9%Math.PI/Math.PI)*Math.PI);
+  else{const u=still?.72:time*.11%1,p=u*6,n=Math.floor(p);z=6.45-2.5*(n+smooth(clamp((p-n-.3)/.7,0,1)));if(z<-7.2)z=-7.2}
+  parcel.position.copy(W([-86.22,-21.79,6.7+z]));parcelRings.forEach((m,i)=>m.visible=z<5.2-2.5*i)}
+ const sweep=step<0&&cur.id==='antenna';beams.forEach((m,i)=>{m.visible=sweep&&opened('base')>.6;m.material.opacity=still?.14:.05+.4*Math.max(0,1-Math.abs((time*1.6%9)-i-.5))});
+ const outside=step<0&&(!cur.up||cur.up===HOME);beam.visible=outside;for(const m of ripples)m.visible=outside}
 let time=0;const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),one=new THREE.Vector3(),fwd=new THREE.Vector3(0,0,1),dir=new THREE.Vector3(),pos=new THREE.Vector3();
-function traffic(dt){time+=dt;const n=[0,0],far=C.position.distanceTo(O.target),big=clamp(far/75,.62,2.1);
+function traffic(dt){time+=dt;const n=[0,0],far=C.position.distanceTo(O.target),big=clamp(far/75,cur.id==='fibre'?.85:.32,2.1)      // wider than the fibre, so that you see them pass
+;
  for(const r of routes)for(let i=0;i<r.n;i++){let u=(time*r.speed/r.l+i/r.n)%1;const end=Math.min(1,Math.min(u,1-u)*r.l*.6);if(r.back)u=1-u;
   r.c.getPointAt(u,pos);r.c.getTangentAt(u,dir);if(r.kind)Q.setFromAxisAngle(one.set(0,1,0),time*2);else Q.setFromUnitVectors(fwd,dir);
   M4.compose(pos,Q,one.setScalar(big*end));flow[r.kind].setMatrixAt(n[r.kind]++,M4)}
@@ -124,15 +141,22 @@ function traffic(dt){time+=dt;const n=[0,0],far=C.position.distanceTo(O.target),
 // What is worth drawing at this level.
 function show3d(){const seq=step>=0,core=seq||inCore(cur);
  if(groups['Fibre rack'])groups['Fibre rack'].visible=!seq;if(groups.radio)groups.radio.visible=seq;if(groups.phone)groups.phone.visible=seq;
- for(const m of[...flow,beam,...ripples])m.visible=!seq&&!(core&&cur!==CORE);if(seq)return;paint()}
+ for(const m of[...flow,beam,...ripples])m.visible=!seq&&!(core&&cur!==CORE);insides();if(seq)return;paint()}
 
 // ---- models
 async function model(name){const text=atob(window[name]);window[name]=null;const a=new Uint8Array(text.length);for(let i=0;i<a.length;i++)a[i]=text.charCodeAt(i);
  return new GLTFLoader().parseAsync(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),'')}
-const cityReady=model('CITY').then(g=>{for(const e of[...g.scene.children]){groups[e.name.replace(/_/g,' ')]=e;
+// Parts that open as you come closer. How far each one moves is set in Blender (see blender/insides.py).
+function unfold(dt){let moved=false;for(const id of['phone','base','internet']){const want=step<0&&line(cur).includes(PLACES[id])?1:0,was=opened(id);if(was===want)continue;moved=true;open01[id]=still||dt===0?want:clamp(was+Math.sign(want-was)*dt/1.3,0,1)}
+ if(!moved)return;for(const m of movers){const k=smooth(opened(m.place));if(m.by)m.o.position.copy(m.at).addScaledVector(m.by,k);if(m.turn)m.o.rotation.y=m.turn*k;if(m.grow){m.o.visible=k>0;m.o.scale.setScalar(Math.max(.001,k))}}
+ if(!R.shadowMap.autoUpdate)R.shadowMap.needsUpdate=true}
+const cityReady=Promise.all([model('CITY'),model('INSIDES')]).then(([g,inner])=>{
+ inner.scene.traverse(o=>{const u=o.userData;if(u.place)movers.push({o,place:u.place,at:o.position.clone(),by:u.open&&W(u.open),turn:u.turn,grow:u.grow});if(u.grow){o.visible=false;o.scale.setScalar(.001)}
+  if(!o.isMesh)return;const glass=o.material.name==='InGlass';if(glass)Object.assign(o.material,{transparent:true,opacity:.34,depthWrite:false});o.castShadow=o.receiveShadow=!glass});S.add(inner.scene);
+ for(const e of[...g.scene.children]){groups[e.name.replace(/_/g,' ')]=e;
   e.traverse(o=>{if(!o.isMesh)return;const m=o.material,glass=m.name==='CityGlass';if(glass)Object.assign(m,{transparent:true,opacity:.2,depthWrite:false,roughness:.05});if(m.name==='CityWindow')m.envMapIntensity=1.7;
    o.userData.solid=!glass;o.castShadow=o.receiveShadow=!glass});S.add(e)}
- $('load').remove();show3d();shade(cur);window.cityUp=true});
+ unfold(0);$('load').remove();show3d();shade(cur);window.cityUp=true});
 const edge=new THREE.LineBasicMaterial({color:'#dfe8ee',transparent:true,opacity:.34,depthWrite:false});
 let mix=null;
 window.boardReady=async()=>{const[board,phone,radio]=await Promise.all(['CORE_BOARD','PHONE','RADIO'].map(model));await cityReady;
@@ -229,9 +253,9 @@ let last=performance.now();
 function frame(now){if(window.ready)pace(now-last);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
  if(fly)travel(dt);const k=still?1:Math.min(1,dt*5);free();off.x+=(off.tx-off.x)*k;off.y+=(off.ty-off.y)*k;
  const d=C.position.distanceTo(O.target);C.near=clamp(d*.03,.12,4);S.fog.near=d+90;S.fog.far=d+620;C.setViewOffset(innerWidth,innerHeight,off.x,off.y,innerWidth,innerHeight);
- O.update();roam();if(play){if(mix)mix.update(dt);if(flow[0].visible)traffic(dt)}if(step>=0)run(dt);C.updateMatrixWorld();if(!fly||tags.length)place();if(!skip)R.render(S,C)}
+ O.update();roam();unfold(dt);if(play){if(mix)mix.update(dt);if(flow[0].visible)traffic(dt);else time+=dt}insides();if(step>=0)run(dt);C.updateMatrixWorld();if(!fly||tags.length)place();if(!skip)R.render(S,C)}
 playing();size();traffic(1);
-window.view={go,frame,open,run,begin,list,find,matches,camera:C,controls:O,get cur(){return cur.id},roam:()=>{roaming=true},info:R.info,skip:v=>skip=v,point:id=>PLACES[id].at,
+window.view={go,frame,open,run,begin,list,find,matches,camera:C,controls:O,get cur(){return cur.id},roam:()=>{roaming=true},opened,info:R.info,skip:v=>skip=v,point:id=>PLACES[id].at,
  where:id=>{const p=W(shape(PLACES[id]).t).project(C);return{x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight}}};
 if(!location.hash.includes('test'))R.setAnimationLoop(frame);
 }
