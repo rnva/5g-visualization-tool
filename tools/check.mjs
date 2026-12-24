@@ -17,12 +17,17 @@ for(const id of await page.evaluate(()=>Object.keys(CLOSEUPS))){await page.evalu
  const n=await page.locator('#options button:visible').count();ok(id+' options',n===await page.evaluate(id=>CLOSEUPS[id].options?.length||0,id));
  for(let i=0;i<n;i++){await page.locator('#options button').nth(i).click();await tick(160);ok(id+' option '+i,await page.evaluate(([id,i])=>document.getElementById('readout').textContent===CLOSEUPS[id].options[i][1]&&document.querySelectorAll('#options button')[i].getAttribute('aria-pressed')==='true',[id,i]))}if(!n)await tick(200)}
 // the packet steps: the line in the panel follows the packet through all seven rows
-await page.evaluate(()=>view.go('layers'));await tick(60);if(reduce)ok('no moving line with reduced motion',!await page.isVisible('#now'));else{const said=new Set();for(let i=0;i<30;i++){await tick(18);said.add(await page.textContent('#now'))}ok('the line follows the packet: '+said.size,said.size===7)}
+await page.evaluate(()=>view.go('layers'));await tick(60);if(reduce)ok('no moving line with reduced motion',!await page.isVisible('#now'));else{const said=new Set();for(let i=0;i<30;i++){await tick(18);said.add(await page.evaluate(()=>document.getElementById('now').lastElementChild.textContent))}ok('the line follows the packet: '+said.size,said.size===7)}
 await page.evaluate(()=>view.go('rlc'));await tick(5);ok('the line stays in the overview',!await page.isVisible('#now'));
 await page.evaluate(()=>view.go('upf'));await tick();ok('no control outside close-ups',!await page.isVisible('#try'));
 await page.evaluate(()=>view.go('network'));await tick();ok('all close again',await page.evaluate(()=>['phone','base','internet',...Object.keys(CLOSEUPS)].every(p=>view.opened(p)===0)));
 await page.click('#enter');await tick();ok('enter the core',await cur()==='core');
-await page.click('#to-upf');await tick();await page.click('#to-qer');await tick();ok('into the QER',await cur()==='qer');
+// one phone's story plays at the core only
+const now=()=>page.evaluate(()=>{const e=document.getElementById('now');return e.hidden?'':e.lastElementChild.textContent});
+if(reduce){const a=await now();await tick(300);ok('the story stands still',a===await now()&&a.startsWith('Packets flow'))}
+else{const said=[];for(let i=0;i<140;i++){await tick(10);const t=await now();if(said.at(-1)!==t)said.push(t)}const all=await page.evaluate(()=>STORY.map(s=>s.say)),i=all.indexOf(said[0]);
+ ok('the story plays in order '+said.length,said.length>=11&&said.every((t,k)=>t===all[(i+k)%all.length]));ok('the phone ends up with a session',await page.evaluate(()=>{for(let i=0;i<1400&&view.tale.i!==9;i++)view.frame(window.T+=50);return view.tale.i===9&&view.tale.card===1&&view.tale.tile===1}))}
+await page.click('#to-upf');await tick();ok('no story line inside the UPF',!await now());await page.click('#to-qer');await tick();ok('into the QER',await cur()==='qer');
 await page.keyboard.press('Escape');await tick();ok('Escape goes up',await cur()==='upf');
 await page.click('#trail button:first-child');await tick();ok('trail goes home',await cur()==='network');
 const pin=await page.evaluate(()=>{const b=[...document.querySelectorAll('#labels button')].filter(b=>!b.hidden);return b.map(x=>x.textContent)});ok('home labels: '+pin,pin.length===5);

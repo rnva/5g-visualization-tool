@@ -16,6 +16,7 @@ await Promise.all([[360,740,true],[1280,760,false]].map(async([width,height,mobi
  await page.mouse.click(width/2,120);ok(at+'a click outside closes it',!await page.locator('.acard').count());
  await page.evaluate(()=>view.go('phone',{now:true}));await settle();ok(at+'no full name on other places',await page.isHidden('.fullname'));
  await page.evaluate(()=>{view.begin(1,true)});await settle();await page.locator('#seq .ac').first().click();ok(at+'works in a sequence',await page.locator('.acard').count()===1);await shot('sequence');
+ await page.evaluate(()=>{view.go('core',{now:true});view.frame(performance.now()+50)});await settle();await page.locator('#now .ac').first().click();ok(at+'works in the Right now line',await page.locator('.acard').count()===1);await shot('core');
  ok(at+'no sideways scroll',await page.evaluate('document.documentElement.scrollWidth<=innerWidth'));ok(at+'no errors',!errors.length);await close()}));
 {const {page,errors,close}=await open({width:360,height:740,flat:true});await page.locator('.chain button',{hasText:'UPF'}).click();ok('flat full name',await page.textContent('.detail .fullname')==='User Plane Function');await page.locator('.detail h2 .ac').click();ok('flat card',await page.locator('.acard').count()===1);ok('flat errors',!errors.length);await close()}
 console.log(bad?bad+' failed':'all passed','acronyms');process.exit(bad?1:0);
