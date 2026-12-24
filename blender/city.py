@@ -1,5 +1,5 @@
 """Builds the city slice around the core board: city, gap, core building and the internet halls.
-Units match core_board.py. The core board sits at the origin, inside the open core building.
+The core hall (hall.py) stands inside the open core building.
 usage: python city.py [cameras percent samples prefix]   cameras: city,street,mast,core"""
 import bpy, math, os, random, sys
 from mathutils import Vector, Matrix
@@ -241,26 +241,19 @@ plinth(KX0,KX1,KY0,KY1); sheet('CityGrass',KX0+.3,KX1-.3,KY0+.3,KY1-.3,Z0+.0,1.2
 sheet('CityD',-21.2,15.8,-11.2,12.8,Z0+.012,1.1)                       # floor
 bx0,bx1,by0,by1=-21.5,16,-11.5,13; bc,bw=(bx0+bx1)/2,bx1-bx0
 def wall(x,y,sx,sy,h,m='CityB'): box(m,x,y,Z0,sx,sy,h)
-wall(bc,by1,bw+.6,.6,9.6)
+wall(bc,by1,bw+.6,.6,10.2)                                             # the hall that stands inside is made by hall.py
 for x in(bx0,bx1): wall(x,by1-8,.6,16,5.2); wall(x,(by0+by1-16)/2,.5,by1-16-by0,.9)
 for i in range(19): box('CityD',bx0+.8+i*2,by1-.42,Z0,.35,.3,9.6)
 for x in(bx0,bx1):
     for y in range(-2,13,2): box('CityD',x-(.42 if x<0 else -.42),y,Z0,.3,.35,5.2)
-wall(bc,by0,bw+.5,.5,.9)
-for i in range(20): box('CityMetal',bx0+i*bw/19,by0,Z0+.9,.12,.16,1.5)
-box('CityMetal',bc,by0,Z0+2.4,bw,.2,.1); poly('CityGlass',[(bx0,by0,Z0+.9),(bx1,by0,Z0+.9),(bx1,by0,Z0+2.4),(bx0,by0,Z0+2.4)])
+wall(bc,by0,bw+.5,.5,.25)                                              # open at the front, so that nothing hides the hall
 for x in range(-17,13,4):                                             # plant behind the building
     box('CityMetal',x,15.6,Z0,3.0,2.4,1.7); 
     for q in(-.7,.7): tube('CityDark',(x+q,15.6,Z0+1.7),(x+q,15.6,Z0+1.85),.55,18)
 for x in(-24,18.4):
     for y in range(-12,18,4): tree(x,y,1.0,Z0)
-for x in range(-22,17,4): tree(x+random.uniform(-.5,.5),-14.2,.8,Z0)
+for x in range(-22,17,4): tree(x+random.uniform(-.5,.5),-14.6,.8 if x<-20 or x>12 else .34,Z0)
 CORE=flush('Core building')
-box('CityDark',-13.45,-1.6,Z0,1.5,13.2,.9); box('CityMetal',-13.45,-1.6,Z0+.9,1.3,13.0,.05)   # where the fibres arrive
-for i in range(13): box('CityMetal',-14.22,-7.6+i,Z0+.2,.04,.7,.5)
-for m,y in(('CityViolet',-.75),('CityOrange',-1.45),('CityOrange',-1.85)): tube(m,(bx0,y,Z0+.14),(-14.15,y,Z0+.14),.1,10)
-for x in range(-20,-14,2): box('CityMetal',x,-1.35,Z0+.01,.14,1.7,.05)
-RACK=flush('Fibre rack')
 # ---------------------------------------------------------------- internet: edge, regional and national halls
 plinth(27,96,-24,44); sheet('CityBase',27.2,95.8,-23.8,43.8,Z0,1.7)
 def hall(x,y,w,d,h):
@@ -291,7 +284,7 @@ for o in objs:
     if o.data.materials[0].name=='CityGlass': continue
     o.data.color_attributes.new('AO','BYTE_COLOR','CORNER'); o.data.color_attributes.active_color_index=0; o.data.color_attributes.render_color_index=0; o.select_set(True)
 glass=[o for o in objs if o.data.materials[0].name=='CityGlass']
-for o in glass+[RACK]: o.hide_render=True
+for o in glass: o.hide_render=True
 bpy.context.view_layer.objects.active=objs[0]
 S.render.bake.target='VERTEX_COLORS'; bpy.ops.object.bake(type='AO')
 for o in glass: o.hide_render=False
@@ -305,11 +298,13 @@ for n,m in M.items():                                                 # show the
     mx.inputs[6].default_value=p.inputs['Base Color'].default_value; L.new(a.outputs[0],mx.inputs[7]); L.new(mx.outputs[2],p.inputs['Base Color'])
 print('CITY TRIS',tris,'objects',len(objs),flush=True)
 bpy.ops.export_scene.gltf(filepath=BUILD+'/raw-city.glb',export_format='GLB',export_apply=True,export_animations=False,export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_active_vertex_color_when_no_material=True)
-# ---------------------------------------------------------------- render set-up, with the core board in place
-BOARD=HERE+'/core-board.blend'
+# ---------------------------------------------------------------- render set-up, with the core hall in place
+BOARD=HERE+'/hall.blend'
 if os.path.exists(BOARD):
-    with bpy.data.libraries.load(BOARD) as (src,dst): dst.collections=[c for c in src.collections if c not in('Set','Radio side','Phone rig')]
-    for c in dst.collections: S.collection.children.link(c)
+    with bpy.data.libraries.load(BOARD) as (src,dst): dst.collections=['Hall']
+    S.collection.children.link(dst.collections[0])
+    for o in dst.collections[0].all_objects:
+        if o.name.startswith('Seq '): o.hide_render=True
 INSIDES=HERE+'/insides.blend'                                         # closed, as you see it from outside
 if os.path.exists(INSIDES):
     with bpy.data.libraries.load(INSIDES) as (src,dst): dst.collections=['Insides']

@@ -27,7 +27,7 @@ const SUN=new THREE.Vector3(-14,17,11).normalize();
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.2}));floor.rotation.x=-Math.PI/2;floor.position.y=-5.92;floor.receiveShadow=true;S.add(floor);
 const C=new THREE.PerspectiveCamera(32,1,.3,1500),O=new OrbitControls(C,$('view'));
 O.enableDamping=true;O.zoomToCursor=true;O.maxPolarAngle=1.5;O.minDistance=1.6;O.maxDistance=620;
-const groups={};                                            // City, Core building, Fibre rack, Internet, board, radio, phone
+const groups={};                                            // City, Core building, Internet, Hall
 
 // ---- where the camera goes
 let lens=null,link=-1,tour=-1,kind='all';                      // the open layer, its chosen link, the tour's step, and which traffic to show
@@ -49,7 +49,7 @@ function travel(dt){fly.k=Math.min(1,fly.k+dt/fly.time);const e=smooth(fly.k),a=
  if(fly.k===1){const d=fly.done;fly=null;if(d)d()}}
 
 // One shadow map, fitted to what is on screen. The city stands still, so its shadows are drawn once.
-function shade(p){const core=step>=0||inCore(p),size=core?25:p===HOME||p.id==='internet'?112:32,c=core?W([-2.5,1,0]):p===HOME||p.id==='internet'?W([-3,0,0]):W(p.t);
+function shade(p){const core=step>=0||inCore(p),size=core?24:p===HOME||p.id==='internet'?112:32,c=core?W([-2.7,.8,0]):p===HOME||p.id==='internet'?W([-3,0,0]):W(p.t);
  sun.position.copy(SUN).multiplyScalar(size*2.4).add(c);sun.target.position.copy(c);
  Object.assign(sun.shadow.camera,{left:-size,right:size,top:size*.8,bottom:-size*.8,near:1,far:size*5});sun.shadow.camera.updateProjectionMatrix();
  sun.shadow.radius=core?4:2;sun.shadow.normalBias=size*.0022;sun.shadow.bias=-.0004;
@@ -60,7 +60,7 @@ const movers=[],open01={},opened=id=>open01[id]||0;           // parts that open
 
 // ---- moving between places
 function go(p,{now,word,guide}={}){if(typeof p==='string')p=PLACES[p];if(!guide)tour=-1;if(lens)unlens();if(step>=0){step=-1;auto=false;hideAll();paint()}only(guide?'tour':'place');const deeper=line(p).length>line(cur).length;settle(p,word);roaming=false;
- if(now)unfold(0);if(!deeper||now)shade(p);move(p,now,()=>shade(p))}
+ if(now){unfold(0);dimness='';mood(0)}if(!deeper||now)shade(p);move(p,now,()=>shade(p))}
 // Makes a place the current one without touching the camera.
 function settle(p,word){cur=p;
  $('trail').replaceChildren(...line(p).map(q=>{const b=make('button',q.n);if(q===p)b.setAttribute('aria-current','location');b.onclick=()=>go(q);return b}));$('trail').scrollLeft=9999;
@@ -81,7 +81,7 @@ O.addEventListener('start',()=>{fly=null;roaming=true});
 
 // ---- labels on the model
 let tags=[];
-function pins(){const list=lens?lensPins():tour>=0?[]:step<0&&!cur.printed?cur.parts:[];
+function pins(){const list=lens?lensPins():tour>=0?[]:step<0&&!cur.printed?cur.parts.filter(p=>!p.signed):[];
  $('labels').replaceChildren();tags=list.map(p=>{const i=make('i'),b=make('button',p.tag||p.n);b.tabIndex=-1;b.onclick=()=>p.act?p.act():go(p);if(lens==='security'&&!p.bare)b.className='t0';$('labels').append(i,b);return{p,i,b,at:W(p.pin),w:b.offsetWidth}})}
 function place(){const w=innerWidth,h=innerHeight,put=[],top=64,right=wide()?w-384:w,bottom=wide()?h:h-$('panel').offsetHeight-12;
  for(const t of tags){v3.copy(t.at).project(C);t.x=(v3.x+1)/2*w;t.y=(1-v3.y)/2*h;t.ok=v3.z<1&&t.x>0&&t.x<right&&t.y>0&&t.y<bottom+10}
@@ -101,14 +101,12 @@ $('view').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.butt
 const path=(p,k=.08)=>new THREE.CatmullRomCurve3(p.map(W),false,'catmullrom',k);
 const air=y=>[[-92.4,-17.7,11],[-82,-9+y,19.5],[-70,1+y,20.5],[-60.4,6.4,17]];
 const ground=(x,y)=>[[-59.5,7.2,17],[-59.5,7.2,9.3],[-59.5+x,3.3,9.2],[-59.5+x,3.2,-.4],[-59.5+x,.1,-.5],[-59.5+x,y,-1.7],[-58,y,-1.85],[-32,y,-1.85],[-25.6,y,-1.85]];
-const inside=(y,z=-.62)=>[[-21.3,y,z],[-14.3,y,z]];
 const web=[[[39.4,-2,-.6],[56.9,-2,-.6],[57,1,-.6]],[[39.4,-.8,-.6],[76.9,-.8,-.6],[77,19,-.6]],[[39.4,-3.2,-.6],[43.9,-3.2,-.6],[44,-8,-.6]]];
 const gap2=y=>[[20.6,y,-1.85],[27,y,-1.85]];
 const routes=[];
 const route=(p,kind,every,speed,back)=>{const c=path(p),l=c.getLength();routes.push({c,l,kind,n:Math.max(1,Math.round(l/every)),speed,back})};
 route(air(0),0,5,9,true);route(air(2),0,14,9);route(air(-2),1,16,11);
 route(ground(0,-1.45),0,5,9,true);route(ground(.35,-1.85),0,13,9);route(ground(-.35,-.75),1,15,11);
-route(inside(-1.45),0,3.5,6,true);route(inside(-1.85),0,7,6);route(inside(-.75),1,7,7);
 route(gap2(-1.5),0,3.2,6,true);web.forEach((w,i)=>route(w,0,i?6:4,8,true));
 const count=k=>routes.reduce((a,r)=>a+(r.kind===k?r.n:0),0);
 const capsule=new THREE.CapsuleGeometry(.34,.9,6,14);capsule.rotateX(Math.PI/2);
@@ -160,7 +158,7 @@ function traffic(dt){time+=dt;const n=[0,0],far=C.position.distanceTo(O.target),
  ripples.forEach(m=>{const k=(time*.28+m.userData.k)%1;m.scale.setScalar(1.5+k*9);m.material.opacity=.55*(1-k)})}
 // What is worth drawing at this level.
 function show3d(){const seq=step>=0,core=seq||inCore(cur);
- if(groups['Fibre rack'])groups['Fibre rack'].visible=!seq;if(groups.radio)groups.radio.visible=seq;if(groups.phone)groups.phone.visible=seq;
+ for(const n in groups)if(/^Seq/.test(n))groups[n].visible=seq;
  for(const m of[...flow,beam,...ripples])m.visible=!seq&&!(core&&cur!==CORE);if(kind==='sig')flow[0].visible=false;if(kind==='data')flow[1].visible=false;insides();if(seq)return;paint()}
 
 // ---- models
@@ -178,23 +176,60 @@ const cityReady=Promise.all(['CITY','INSIDES','EXHIBITS'].map(model)).then(([g,i
   e.traverse(o=>{if(!o.isMesh)return;const m=o.material,glass=m.name==='CityGlass';if(glass)Object.assign(m,{transparent:true,opacity:.2,depthWrite:false,roughness:.05});if(m.name==='CityWindow')m.envMapIntensity=1.7;
    o.userData.solid=!glass;o.castShadow=o.receiveShadow=!glass});S.add(e)}
  unfold(0);$('load').remove();show3d();shade(cur);window.cityUp=true});
-const edge=new THREE.LineBasicMaterial({color:'#dfe8ee',transparent:true,opacity:.34,depthWrite:false});
-let mix=null;
-window.boardReady=async()=>{const[board,phone,radio]=await Promise.all(['CORE_BOARD','PHONE','RADIO'].map(model));await cityReady;
- for(const g of[board.scene,phone.scene,radio.scene])g.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name,glass=/^(Glass|FrostedGlass)$/.test(n),sleeve=n==='TunnelSleeve';
-  if((glass||sleeve)&&!m.userData.done){m.userData.done=1;Object.assign(m,{transmission:0,transparent:true,depthWrite:false,opacity:glass?.13:.3,roughness:.06,envMapIntensity:2.2,side:THREE.FrontSide});if(sleeve)m.color.set('#ff9a55')}
-  if(/^(LaneUp|LaneDown|RuleStrip)$/.test(n)&&!mats[n]){mats[n]=m;m.userData.c=m.color.clone();m.userData.e=m.emissive.clone()}
-  if(n==='SignallingGlass')m.transmission=0;if(n==='UserData')m.emissiveIntensity=.25;if(n==='Ceramic')m.color.set('#cfd0ce');
-  if(glass){o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,14),edge));o.renderOrder=2}
-  o.castShadow=o.receiveShadow=!glass&&!sleeve});
- groups.board=board.scene;groups.phone=phone.scene;groups.radio=radio.scene;S.add(board.scene,phone.scene,radio.scene);
- board.scene.traverse(o=>{const n=o.name;if(/^Signalling_message/.test(n))parts.msg.push(o);else if(/^(Packet|GTP-U_sleeve)_-1/.test(n))parts.up.push(o);else if(/^(Packet|GTP-U_sleeve)_1/.test(n))parts.down.push(o);else if(/^Session_card_4/.test(n))parts.card.push(o);else if(/^AMF_moving/.test(n))parts.tile.push(o)});
- if(board.animations[0]){mix=new THREE.AnimationMixer(board.scene);mix.clipAction(board.animations[0]).play();mix.update(.8)}
+// ---- the core hall; its map and the story it plays are in hall.js
+const bit={},mats={},lanes=['up','down'].map(k=>({...HALL_MAP.lanes[k],on:true,n:Math.round((HALL_MAP.to-HALL_MAP.from)/HALL_MAP.gap)}));let phoneX=0;
+const picture=async t=>{const a=Uint8Array.from(atob(t),c=>c.charCodeAt(0)),m=new THREE.Texture(await createImageBitmap(new Blob([a],{type:'image/jpeg'}),{imageOrientation:'flipY'}));m.flipY=false;m.colorSpace=THREE.SRGBColorSpace;m.anisotropy=8;m.needsUpdate=true;return m};
+window.boardReady=async()=>{const[g,...light]=await Promise.all([model('HALL'),...['floor','wall','deck'].map(k=>picture(HALL_LIGHT[k]))]);await cityReady;const hall=g.scene;
+ hall.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name,glass=/Glass|Clear/.test(n)||m.transparent;
+  if(glass)m.depthWrite=false;if(!m.userData.lamp&&m.emissive.getHex()){m.userData.lamp=1;if(m.emissiveIntensity>.6)m.color.multiplyScalar(.25);m.emissiveIntensity=Math.min(m.emissiveIntensity,.92)}      // brighter would wash the colour out
+if(/^(LaneUp|LaneDown|RuleStrip)$/.test(n)&&!mats[n]){mats[n]=m;m.userData.c=m.color.clone();m.userData.e=m.emissive.clone()}
+  o.castShadow=!glass&&!/^(Glow|Lane|Rule|Lamp|HallRib)/.test(n);o.receiveShadow=!glass});
+ hall.traverse(o=>{if(!o.isMesh&&o.name)bit[o.name.replace(/_/g,' ')]={o,at:o.position.clone()}});
+ // The floor, the wall and the upper floor carry light that Blender worked out beforehand.
+ [[[-27.8,-20.1,0],[24.9,-20.1,0],[24.9,13.95,0],[-27.8,13.95,0]],[[-27.8,13.95,0],[24.9,13.95,0],[24.9,13.95,15.5],[-27.8,13.95,15.5]],[[-24.7,-.5,6.42],[24.7,-.5,6.42],[24.7,13.7,6.42],[-24.7,13.7,6.42]]].forEach((q,i)=>{
+  const f=new THREE.BufferGeometry().setFromPoints(q.map(p=>W(H(...p))));f.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));f.setIndex([0,1,2,0,2,3]);f.computeVertexNormals();
+  const m=new THREE.Mesh(f,new THREE.MeshStandardMaterial({color:'#20252e',roughness:i===1?.9:.34,emissive:'#fff',emissiveMap:light[i],emissiveIntensity:1.5}));m.receiveShadow=true;S.add(m)});
+ groups.Hall=hall;S.add(hall);for(const n in bit)if(/^Seq/.test(n))groups[n]=bit[n].o;phoneX=bit['Seq phone'].at.x;
  show3d();if(step>=0)paint();shade(cur);window.ready=true};
+// Packets on the two lanes, evenly spaced. The wrapper comes off or goes on at its ring.
+const PACKS=lanes[0].n+lanes[1].n,pillar=(r,l)=>{const g=new THREE.CapsuleGeometry(r,l,8,20);g.rotateZ(Math.PI/2);return g};
+const packs=new THREE.InstancedMesh(pillar(.23,.5),new THREE.MeshStandardMaterial({roughness:.4}),PACKS),wraps=new THREE.InstancedMesh(pillar(.35,.66),new THREE.MeshStandardMaterial({color:'#ffd9b0',transparent:true,opacity:.36,depthWrite:false,roughness:.1}),PACKS);
+for(const m of[packs,wraps]){m.frustumCulled=false;S.add(m)}
+lanes.forEach((l,j)=>{for(let i=0;i<l.n;i++)packs.setColorAt(j*lanes[0].n+i,new THREE.Color(j?'#ff6a10':'#ffb01c'))});packs.material.emissive.set('#ff8a1c');packs.material.emissiveIntensity=.25;
+const hits={},since0=id=>time-(hits[id]??-99),bump=(id,d=1.6)=>{const a=since0(id);return a>d+.5?0:smooth(clamp(a/.35,0,1))*smooth(clamp((d+.5-a)/.5,0,1))};
+const tale={i:0,t:0,hop:-1,card:1,tile:1,on:false},HOP=1.7;STORY.forEach(s=>s.c=s.go.map(g=>path(g[0],.5)));
+function told(i){tale.i=i;tale.t=0;tale.hop=-1;$('now').lastElementChild.textContent=STORY[i].say}
+// One phone's story, a message at a time, while you look at the core.
+function story(dt){const on=step<0&&tour<0&&!lens&&inCore(cur)&&kind!=='data'&&!!groups.Hall;$('now').hidden=!(on&&cur===CORE);
+ if(on!==tale.on){tale.on=on;if(on){told(still?9:0);tale.card=tale.tile=still?1:0}else{tale.card=tale.tile=1}if(step<0)paint()}
+ if(!on||still){if(step<0)for(const k in rings)rings[k].visible=false;if(!on||step<0)storySig.visible=false;return}
+ if(play)tale.t+=dt;let s=STORY[tale.i],n=s.go.length;if(tale.t>Math.max(s.hold||4.6,n*HOP+1.6)){told((tale.i+1)%STORY.length);if(!tale.i){tale.card=tale.tile=0;paint()}s=STORY[tale.i];n=s.go.length}
+ const k=Math.floor(tale.t/HOP),u=Math.min(1,(tale.t/HOP-k)/.8);storySig.visible=k<n&&u<1;if(k<n){s.c[k].getPointAt(smooth(u),storySig.position);storySig.rotation.y=time*2}
+ if(k<n&&u===1&&tale.hop<k){tale.hop=k;const to=s.go[k][1];tale.at=to;hits[to]=time;if(to==='match')hits.ausf=time;if(to==='rules')hits.upf=time;if(to==='tile'){hits.amf=time;tale.tile=1;paint()}if(to==='smf'&&tale.i>=7&&!tale.card){tale.card=1;paint()}}
+ let best=null;for(const k in rings)if(hits[k]>=0&&since0(k)<1.8&&(!best||hits[k]>hits[best]))best=k;
+ for(const k in rings){rings[k].visible=k===best;if(k===best)rings[k].children.forEach(m=>m.material=glow[2])}
+ if(best)glow[2].opacity=smooth(clamp(1.8-since0(best),0,1));glow[2].color.set(tale.at==='match'||tale.at==='tile'?'#2fe0c8':'#a98bff')}
+const by=(n,x,y,z)=>{const b=bit[n];if(b)b.o.position.set(b.at.x+x,b.at.y+z,b.at.z-y)};
+// Machines at work: the parts that blender/hall.py keeps separate.
+function hall(dt){if(!groups.Hall)return;story(dt);const run=play&&!still,{from,to,z}=HALL_MAP,len=to-from,near=[9,9,9,9,9].map(()=>[9,9]);let c=0;
+ lanes.forEach((l,j)=>{for(let i=0;i<l.n;i++,c++){const d=(i/l.n*len+(still?1.1:time*HALL_MAP.speed))%len,x=l.way>0?from+d:to-d,end=l.on?Math.min(1,Math.min(d,len-d)*.9):0,past=(x-l.ring)*l.way,k=clamp((past+1.3)/2.6,0,1),off=j?1-k:k;
+   pos.copy(W(H(x,l.y,z)));M4.compose(pos,Q.identity(),one.setScalar(Math.max(.0001,end)));packs.setMatrixAt(c,M4);
+   pos.y+=smooth(off)*1.5;M4.compose(pos,Q,one.setScalar(Math.max(.0001,end*(1-smooth(clamp((off-.35)/.65,0,1))))));wraps.setMatrixAt(c,M4);
+   if(l.on)l.gates.forEach((g,q)=>near[q][j]=Math.min(near[q][j],Math.abs(x-g)))}});
+ packs.instanceMatrix.needsUpdate=wraps.instanceMatrix.needsUpdate=true;
+ lanes.forEach((l,j)=>l.gates.forEach((g,q)=>{const b=bit[`Badge ${j?'down':'up'} ${q+1}`];if(b)b.o.scale.setScalar(1+.38*smooth(clamp(1.3-near[q][j],0,1)))}));
+ if(!run)return;const a=step<0&&tale.on,shut=a?bump('match',2.4):0,turn=(n,v)=>{if(bit[n])bit[n].o.rotation.y+=v*dt};
+ by('AUSF left',-.32*(1-shut),0,0);by('AUSF right',.32*(1-shut),0,0);if(bit['AUSF match'])bit['AUSF match'].o.visible=shut>.8;
+ turn('UDM drum',.25+2.6*bump('udm'));turn('SMF carousel',.18+1.1*bump('smf'));turn('AMF orb',.7);if(bit['AMF orb'])bit['AMF orb'].o.scale.setScalar(1+.25*bump('amf',.7));by('AMF orb',0,0,.12*Math.sin(time*1.6));
+ const out=.7*bump('udr');by('UDR drawer 4',0,-out,0);by('UDR drawer 2',0,-out*.6,0);by('PCF plate',0,-.8*bump('pcf'),0);by('NRF find',0,-.35*bump('nrf'),0);by('NSSF chooser',.85*bump('nssf'),0,0);
+ if(bit['SCP star'])bit['SCP star'].o.rotation.z+=dt*.25;for(let i=0;i<7;i++)if(bit['NWDAF bar '+i])bit['NWDAF bar '+i].o.scale.y=1+.14*Math.sin(time*.9+i*1.3)}
+// Daylight outside, dim light in the hall and for the security layer. It fades as you go in and out.
+const MOODS={day:[BG,2,.42],hall:['#1b2029',1.05,.36],dark:['#262b33',.5,.13]},tone=new THREE.Color();let dimness='';
+function mood(dt){const m=lens==='security'?'dark':lens?'day':step>=0||inCore(cur)?'hall':'day';if(m===dimness)return;const[c,s,e]=MOODS[m],k=still||!dt||skip?1:Math.min(1,dt*3.5);S.background.lerp(tone.set(c),k);S.fog.color.copy(S.background);sun.intensity+=(s-sun.intensity)*k;S.environmentIntensity+=(e-S.environmentIntensity)*k;
+ if(Math.abs(sun.intensity-s)<.01||k===1){S.background.set(c);S.fog.color.set(c);sun.intensity=s;S.environmentIntensity=e;dimness=m}else dimness='';document.body.classList.toggle('dim',m!=='day')}
 
 // ---- step-by-step sequences; their content is in sequences.js
-const at={phone:[-18.2,.5,.02,2.5,2.5],gnb:[-13.7,.5,.03,2.3,6.3],gnb2:[-13.7,-7.5,.03,2.3,6.3],amf:[-4.2,3,3.52,3.95,3.05],smf:[.6,3,3.52,3.95,3.05],upf:[1.5,-1.5,.02,5.3,3.1],ausf:[-6.2,7.1,4.77,1.4,1.25],udm:[-4.8,7.1,4.77,1.4,1.25],pcf:[-1.6,7.1,4.77,1.4,1.25]};
-const parts={msg:[],up:[],down:[],card:[],tile:[]},mats={};
+const at=HALL_MAP.FRAME;
 const own=(geo,o)=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({roughness:.35,...o}));m.visible=false;S.add(m);return m};
 const pill=(r,l)=>{const g=new THREE.CapsuleGeometry(r,l,8,24);g.rotateX(Math.PI/2);return g};
 const glowing={color:'#ee5a0c',emissive:'#ee5a0c',emissiveIntensity:.35};
@@ -202,11 +237,12 @@ const sig=own(new THREE.OctahedronGeometry(.3),{color:'#8a63f0',emissive:VIOLET,
 const marker=own(new THREE.BoxGeometry(.42,.42,.42),{color:'#fff4ea',emissive:ORANGE,emissiveIntensity:.5});
 const data=own(pill(.2,.5),glowing);
 const sleeve=new THREE.Mesh(pill(.34,.62),new THREE.MeshStandardMaterial({color:'#ffa766',transparent:true,opacity:.38,depthWrite:false,roughness:.1}));data.add(sleeve);
-const held=own(pill(.2,.5),glowing);held.position.copy(W([.9,-1.08,.7]));held.rotation.y=Math.PI/2;
-const waves=[[-13.7,.5],[-13.7,-7.5]].flatMap(p=>[0,1].map(k=>{const m=new THREE.Mesh(new THREE.TorusGeometry(1,.05,8,64),new THREE.MeshBasicMaterial({color:'#8a63f0',transparent:true}));m.rotation.x=Math.PI/2;m.position.copy(W([...p,3.1]));m.userData.k=k/2;m.visible=false;S.add(m);return m}));
+const held=own(pill(.2,.5),glowing);held.position.copy(W(HALL_MAP.held));held.rotation.y=Math.PI/2;
+const waves=[[-17.8,-7.4],[-12.6,-7.4]].flatMap(p=>[0,1].map(k=>{const m=new THREE.Mesh(new THREE.TorusGeometry(1,.05,8,64),new THREE.MeshBasicMaterial({color:'#8a63f0',transparent:true}));m.rotation.x=Math.PI/2;m.position.copy(W([...p,3.1]));m.userData.k=k/2;m.visible=false;S.add(m);return m}));
 const tail=[1,2,3,4,5].map(i=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.11-.012*i,12,8),new THREE.MeshBasicMaterial({transparent:true,opacity:.7-.11*i}));m.visible=false;S.add(m);return m});
 const tubes=[1,2].map(k=>{const m=new THREE.Mesh(new THREE.TubeGeometry(path(TUNNELS[k],.12),160,.17,10),new THREE.MeshBasicMaterial({color:'#ff8a3c',transparent:true,opacity:.42,depthWrite:false}));m.visible=false;S.add(m);return m});
-const glow=['#8a63f0','#14b8a6'].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true})),rings={};
+const storySig=own(new THREE.OctahedronGeometry(.34),{color:'#a98bff',emissive:VIOLET,emissiveIntensity:1.6});
+const glow=['#a98bff','#2fe0c8','#a98bff'].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true})),rings={};
 for(const k in at){const[x,y,z,w,h]=at[k],g=new THREE.Group();for(const[a,b,c,d]of[[0,h/2,w+.1,.1],[0,-h/2,w+.1,.1],[w/2,0,.1,h],[-w/2,0,.1,h]]){const m=new THREE.Mesh(new THREE.BoxGeometry(c,.06,d),glow[0]);m.position.set(a,0,b);g.add(m)}g.position.copy(W([x,y,z+.04]));g.visible=false;S.add(g);rings[k]=g}
 const BOARDS=[...SEQUENCES,TOUR_BOARD];BOARDS.forEach(q=>q.steps.forEach(s=>s.c=s.m.map(m=>path(m[0],.12))));
 const DUR=2.2;let STEPS=SEQUENCES[0].steps,seq=0,clock=0,auto=false,expert=false,slide=0,slideTo=0;
@@ -214,17 +250,17 @@ SEQUENCES.forEach((q,i)=>{const b=make('button');b.id='seq-'+q.id;b.append(make(
 function lit(n,on){const m=mats[n];if(!m)return;m.color.copy(m.userData.c);m.emissive.copy(m.userData.e);if(!on){m.color.set('#3a3c41');m.emissive.set(0)}}
 // The board's state at this moment: every earlier step's changes, then this step's.
 function state(){const z={...BOARDS[seq].start};for(let i=0;i<=step;i++){const s=STEPS[i];Object.assign(z,s.s);if(s.late&&(i<step||still||clock>s.after*DUR))Object.assign(z,s.late)}return z}
-function paint(){const q=step>=0,z=q?state():{laneU:kind!=='sig',laneD:kind!=='sig',rules:1,card:1,pU:kind!=='sig',pD:kind!=='sig',tile:1},each=(k,v)=>parts[k].forEach(o=>o.visible=!!v);
- each('msg',!q&&kind!=='data');each('up',z.pU);each('down',z.pD);each('card',z.card);each('tile',z.tile);lit('LaneUp',z.laneU);lit('LaneDown',z.laneD);lit('RuleStrip',z.rules);
+function paint(){const q=step>=0,z=q?state():{laneU:kind!=='sig',laneD:kind!=='sig',rules:1,card:tale.card,pU:kind!=='sig',pD:kind!=='sig',tile:tale.tile},each=(n,v)=>{if(bit[n])bit[n].o.visible=!!v};
+ lanes[0].on=z.pU;lanes[1].on=z.pD;each('Session card',z.card);each('AMF tile',z.tile);lit('LaneUp',z.laneU);lit('LaneDown',z.laneD);lit('RuleStrip',z.rules);
  held.visible=!!z.held;waves.forEach(m=>m.visible=!!z.page);tubes.forEach((m,i)=>m.visible=z.tun===i+1);
- const y=z.at?8:0;if(still||!q)slide=y;if(groups.phone)groups.phone.position.z=slide;rings.phone.position.z=-.5+slide;slideTo=y;
- for(const k in rings){const s=STEPS[step],g=rings[k];g.visible=q&&(s.on.includes(k)||!!s.ok&&s.ok.includes(k));if(g.visible)g.children.forEach(m=>m.material=glow[s.ok&&s.ok.includes(k)?1:0])}}
+ const y=z.at?5.2:0;if(still||!q)slide=y;if(groups['Seq phone'])groups['Seq phone'].position.x=phoneX+slide/.7;rings.phone.position.x=HALL_MAP.FRAME.phone[0]+slide;slideTo=y;
+ for(const k in rings){const s=STEPS[step],g=rings[k];g.visible=q&&!!(s.on.includes(k)||!!s.ok&&s.ok.includes(k));if(g.visible)g.children.forEach(m=>m.material=glow[s.ok&&s.ok.includes(k)?1:0])}}
 function show(){const s=STEPS[step],D=BOARDS[seq];if(tour>=0)return;$('count').textContent=D.n+', step '+(step+1)+' of '+STEPS.length;$('st').textContent=s.t;$('sp').textContent=s.p;[...$('progress').children].forEach((b,i)=>b.className=i<=step?'on':'');
  $('sx').hidden=!expert;$('sx').replaceChildren(...['Message','Link','Protocol','Source'].flatMap((n,i)=>[make('dt',n),make('dd',i===3?D.src:s.x[i])]));
  $('back').disabled=step===0;$('next').textContent=step===STEPS.length-1?'Finish':'Next';$('auto').textContent=auto?'Pause':'Play all';$('auto').setAttribute('aria-pressed',auto);$('seqmore').setAttribute('aria-pressed',expert)}
 function only(id){lensMenu(false);for(const k of['place','menu','seq','lens','tour'])$(k).hidden=k!==id}
 function begin(i,now){if(lens)unlens();tour=-1;seq=i;STEPS=BOARDS[i].steps;slide=0;$('progress').style.gridTemplateColumns='repeat('+STEPS.length+',minmax(0,1fr))';$('progress').replaceChildren(...STEPS.map(()=>make('i')));open(0,now)}
-function open(i,now){const first=step<0;step=i;clock=0;if(!still&&!play){play=true;playing()}only(tour>=0?'tour':'seq');show();if(first){settle(CORE);shade(CORE)}paint();move(STEPS[i].v,now)}
+function open(i,now){const first=step<0;step=i;clock=0;if(!still&&!play){play=true;playing()}only(tour>=0?'tour':'seq');show();if(first){settle(CORE);shade(CORE)}paint();move(STEPS[i].v,now);if(now){dimness='';mood(0)}}
 function hideAll(){for(const m of[sig,marker,data,...tail])m.visible=false}
 function shut(menu){go(CORE);if(menu)list(true);else $('start').focus()}
 function list(on){if(on&&lens)unlens();tour=-1;only(on?'menu':'place');move(cur);if(on)$('list').children[seq].focus();else if(!$('start').hidden)$('start').focus()}
@@ -233,7 +269,7 @@ function run(dt){clock+=dt;const s=STEPS[step],n=s.c.length,total=Math.max(1,n)*
  slide+=(slideTo-slide)*Math.min(1,dt*3);hideAll();paint();
  waves.forEach(m=>{const k=still?.4+m.userData.k/2:(clock*.55+m.userData.k)%1;m.scale.setScalar(.6+k*4.4);m.material.opacity=.9*(1-k)});
  if(n){const T=still?n*DUR-.01:clock%(total+1.2),k=Math.min(n-1,Math.floor(T/DUR)),u=Math.min(1,(T-k*DUR)/(DUR*.88)),e=smooth(u),kind=s.m[k][1]||'sig',o=kind==='sig'?sig:kind==='marker'?marker:data;
-  if(T<total){o.visible=true;sleeve.visible=kind==='tunnel';s.c[k].getPointAt(e,o.position);if(o===data)o.lookAt(s.c[k].getTangentAt(e,ahead).add(o.position));else o.rotation.y=clock*2;
+  if(T<total){o.visible=true;const near=clamp((e-.26)*9,0,1),wrap=kind==='tunnel'?1:kind==='unwrap'?1-near:kind==='wrap'?clamp((e-.3)*9,0,1):0;sleeve.visible=wrap>0;sleeve.position.y=(1-wrap)*1.1;sleeve.scale.setScalar(Math.max(.01,wrap));s.c[k].getPointAt(e,o.position);if(o===data)o.lookAt(s.c[k].getTangentAt(e,ahead).add(o.position));else o.rotation.y=clock*2;
    tail.forEach((t,i)=>{const v=e-(i+1)*.028;t.visible=v>0&&u<1;t.material.color.set(kind==='sig'?'#8a63f0':ORANGE);if(t.visible)s.c[k].getPointAt(v,t.position)})}}
  if(auto&&clock>total+4.5){if(step<STEPS.length-1)open(step+1);else{auto=false;show()}}}
 
@@ -252,14 +288,13 @@ async function openLens(name){await layersReady;if(tour>=0||step>=0)go(cur,{now:
  $('lh').textContent=l.h;$('ls').textContent=l.s;$('links').hidden=!l.links;$('link').hidden=true;$('reach').hidden=!l.bands;$('lx').hidden=!l.x;$('lx').open=expert;$('lx').lastElementChild.textContent=l.x||'';
  if(l.links)$('links').replaceChildren(...l.links.map((k,i)=>{const b=make('button',k.n);b.id='link-'+k.id;b.setAttribute('aria-pressed',false);b.onclick=()=>pickLink(i===link?-1:i);return b}));
  if(l.bands){$('edges').replaceChildren(...l.edge.map((e,i)=>{const b=make('button',e[0]);b.title=e[1];b.onclick=()=>{edgeSet=i;bandTable();pins()};return b}));edgeSet=0;$('users').value=1;bandTable();for(const c of S.children)kept.set(c,c.visible)}
- mood(name==='security');shade(HOME);if(l.bands)Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60}),sun.shadow.camera.updateProjectionMatrix();pins();move(l.v,l.bands?true:false);lensTick(0);$('closelens').focus({preventScroll:true})}
-function mood(dark){S.background.set(dark?'#262b33':BG);S.fog.color.copy(S.background);sun.intensity=dark?.5:2;S.environmentIntensity=dark?.13:.42;R.shadowMap.needsUpdate=true}
+ shade(HOME);if(l.bands)Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60}),sun.shadow.camera.updateProjectionMatrix();pins();move(l.v,l.bands?true:false);lensTick(0);$('closelens').focus({preventScroll:true})}
 function pickLink(i){link=i;const l=L().links[i];[...$('links').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('link').hidden=$('lx').hidden=!l;$('ls').hidden=!!l;if(l){$('link').classList.toggle('bare',!!l.bare);$('lk').textContent=l.k;$('lt').textContent=l.s;$('lx').lastElementChild.textContent=l.x}shade(l?.core?CORE:HOME);pins();move(l?l.v:L().v)}
 function bandTable(){const n=+$('users').value;$('many').textContent=n;[...$('edges').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===edgeSet));
  $('bands').replaceChildren(...L().bands.map(b=>{const r=make('tr'),a=make('td'),dot=make('i');dot.style.background=b.c;a.append(dot,b.n,make('small',b.a));r.append(a,make('td',reach(b.km[edgeSet])),make('td',rate(b.peak/n)));return r}))}
 $('users').oninput=bandTable;
 // Leaves the layer and puts the model back as it was. The caller decides where to go next.
-function unlens(){const was=lens;lens=null;link=-1;$('ls').hidden=false;mood(false);for(const m of[...locks,...sleeves])m.visible=false;if(was==='coverage'){for(const[c,v]of kept)c.visible=v;kept.clear();map.visible=false}}
+function unlens(){const was=lens;lens=null;link=-1;$('ls').hidden=false;for(const m of[...locks,...sleeves])m.visible=false;if(was==='coverage'){for(const[c,v]of kept)c.visible=v;kept.clear();map.visible=false}}
 function closeLens(){const back=from,now=lens==='coverage';go(back,{now});$('lenses').focus()}
 function lensTick(){if(!lens)return;if(lens==='coverage'){for(const c of S.children)c.visible=c===map||c===sun||c===sun.target;discs.forEach((d,i)=>{const w=L().bands[i].km[edgeSet]*10;d.scale.setScalar(still?w:d.scale.x+(w-d.scale.x)*.15)});return}
  const far=C.position.distanceTo(O.target);locks.forEach((l,i)=>{l.visible=true;l.scale.setScalar(clamp(far/26,.7,7));l.rotation.y=Math.atan2(C.position.x-l.position.x,C.position.z-l.position.z);l.position.y=W(L().locks[i]).y+(still?0:Math.sin(time*1.6+i)*.12*l.scale.x)});
@@ -320,9 +355,9 @@ let last=performance.now();
 function frame(now){if(window.ready)pace(now-last);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
  if(fly)travel(dt);const k=still?1:Math.min(1,dt*5);free();off.x+=(off.tx-off.x)*k;off.y+=(off.ty-off.y)*k;
  const d=C.position.distanceTo(O.target);C.near=clamp(d*.03,.12,4);S.fog.near=d+90;S.fog.far=d+620;C.setViewOffset(innerWidth,innerHeight,off.x,off.y,innerWidth,innerHeight);
- O.update();roam();unfold(dt);if(play){if(mix)mix.update(dt);if(flow[0].visible||flow[1].visible)traffic(dt);else time+=dt}insides();closeup(dt);if(step>=0)run(dt);tourTick(dt);lensTick();C.updateMatrixWorld();if(!fly||tags.length)place();if(!skip)R.render(S,C)}
-playing();size();traffic(1);
-window.view={openLens,pickLink,guide,layersReady,get lens(){return lens},get tour(){return tour},get kind(){return kind},count:()=>S.children.filter(c=>c.visible).length,go,frame,open,run,begin,list,find,matches,camera:C,controls:O,get cur(){return cur.id},roam:()=>{roaming=true},opened,info:R.info,skip:v=>skip=v,point:id=>PLACES[id].at,
+ O.update();roam();unfold(dt);if(play){if(flow[0].visible||flow[1].visible)traffic(dt);else time+=dt}insides();closeup(dt);mood(dt);hall(dt);if(step>=0)run(dt);tourTick(dt);lensTick();C.updateMatrixWorld();if(!fly||tags.length)place();if(!skip)R.render(S,C)}
+playing();size();mood(0);traffic(1);
+window.view={tale,openLens,pickLink,guide,layersReady,get lens(){return lens},get tour(){return tour},get kind(){return kind},count:()=>S.children.filter(c=>c.visible).length,go,frame,open,run,begin,list,find,matches,camera:C,controls:O,get cur(){return cur.id},roam:()=>{roaming=true},opened,info:R.info,skip:v=>skip=v,point:id=>PLACES[id].at,
  where:id=>{const p=W(shape(PLACES[id]).t).project(C);return{x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight}}};
 if(!location.hash.includes('test'))R.setAnimationLoop(frame);
 }

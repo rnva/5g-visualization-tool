@@ -3,20 +3,20 @@
 // m messages in order [path, kind], s what changes on the board, late what changes after message number `after`,
 // x expert detail [message, link, protocol].
 {
-const PH=[-18.1,.3,1.6],PH2=[-18.1,-7.7,1.6],M1=[-13.7,.2,3.2],M2=[-13.7,-7.8,3.2],A=[-4.2,3,3.75],F=[.6,3,3.75],B=x=>[x,5,3.75];
-const climb=x=>[[x,5.3,3.75],[x,5.35,5],[x,6.4,5],[x,7.05,5.35]],rev=p=>[...p].reverse();
-const PORT=[[-8.9,3,3.45],[-7.2,3,3.75],A];
-const AIR=[PH,[-16.8,.3,3.4],[-15.2,.2,3.9],M1],AIR2=[PH2,[-16.8,-7.7,3.4],[-15.2,-7.8,3.9],M2];
-const UP1=[M1,[-13.4,1.6,1.4],[-12.7,3,-.3],[-11.3,3,-.1],[-10,3,1.5],...PORT],UP2=[M2,[-13.3,-6.4,1.4],[-12.7,-5.2,-.4],[-11.7,-3.4,-.6],[-11.1,-.8,-.6],[-10.4,1.4,0],[-9.2,2.7,2.7],[-7.2,3,3.75],A];
-const AS=[A,B(-4.2),B(.6),F],N4=[F,[1.5,3,3.75],[1.5,-1.5,3.8],[1.5,-1.55,2.1]];
-const fromS=x=>[F,B(.6),B(x),...climb(x)],fromA=x=>[A,B(-4.2),B(x),...climb(x)],AU=[...rev(climb(-6.2)),B(-6.2),B(-4.8),...climb(-4.8)];
-const U=-1.92,D=-1.08,UPF=[1.3,U,.7],UPFd=[1.3,D,.7];
-const N3=(m,y,s)=>[m,...(s===1?[[-13.2,y+.3,1.2],[-12.7,y,-.1],[-11.6,y,-.1]]:[[-13.2,-6.6,1.2],[-12.7,y-5,-.1],[-11.3,y-2.6,-.3]]),[-10.4,y,.2],[-9.3,y,.4],[-2,y,.4],[-1,y,.7],[1.3,y,.7]];
-const N3U=N3(M1,U,1),N3D=rev(N3(M1,D,1)),N3D2=rev(N3(M2,D,2)),N6U=[UPF,[3.5,U,.7],[4.4,U,.4],[9.4,U,.4],[11.5,U-.1,-.3],[15,U-.2,-.4]],N6D=rev(N6U.map(p=>[p[0],p[1]-U+D,p[2]]));
-const HO=[M1,[-14.4,-2,3.7],[-14.4,-5.6,3.7],M2];
-const all={t:[-5.4,1.4,1],d:[-.18,-1,.72],r:15.8},left={t:[-11,1.6,1.8],d:[-.2,-1,.6],r:8.6},top={t:[-1.8,3.4,3.8],d:[-.25,-1,.8],r:5.4},back={t:[-1.9,4.8,4.3],d:[-.15,-1,.9],r:5.2},
- ident={t:[-4.6,5,4.4],d:[-.1,-1,.9],r:4.2},smf={t:[.6,2.8,4.1],d:[-.45,-1,.62],r:3.2},n4={t:[1.2,.6,2.2],d:[-.42,-1,.55],r:4.4},n2={t:[-8.6,2,2],d:[-.2,-1,.62],r:7.6},upf={t:[1.4,-1.5,.8],d:[-.5,-1,.6],r:4},n3={t:[-6.5,-.8,1],d:[-.25,-1,.65],r:9.6},right={t:[5.4,-1.2,.9],d:[-.3,-1,.65],r:7.4},
- phone={t:[-17,.4,1.4],d:[-.25,-1,.45],r:3.4},wide={t:[-6.2,-2.4,.6],d:[-.2,-1,.85],r:17},cells={t:[-14.6,-3.6,1.2],d:[-.45,-1,.75],r:7.4},ho={t:[-8,-2.6,1],d:[-.2,-1,.8],r:12};
+const {SPOT,arc,lanes}=HALL_MAP,rev=p=>[...p].reverse();
+// The phone and the two base stations stand in front of the hall during the sequences.
+const PH=[-17.8,-10,1.4],PH2=[-12.6,-10,1.4],M1=[-17.8,-7.4,3.2],M2=[-12.6,-7.4,3.2],A=SPOT.amf;
+const hop=(a,b,h)=>[0,.25,.5,.75,1].map(u=>a.map((v,i)=>v+(b[i]-v)*u+(i===2?4*h*u*(1-u):0)));
+const AIR=hop(PH,M1,.5),AIR2=hop(PH2,M2,.5),HO=hop(M1,M2,.7);
+const UP1=[M1,[-17.4,-3,4.6],H(-19,2.6,7.4),H(-15,3.2,7.8),A],UP2=[M2,[-13,-3,4.8],H(-15,2.4,7.6),H(-13,3.6,8.1),A];
+const AS=arc('amf','smf'),N4=HALL_MAP.N4,NAME={'-6.2':'ausf','-4.8':'udm','-1.6':'pcf'};
+const fromS=x=>arc('smf',NAME[x]),fromA=x=>arc('amf',NAME[x]),AU=arc('ausf','udm',1);
+const lane=(l,x)=>H(x,lanes[l].y,.82),GATE={up:-9.4,down:-7.6};                                             // where a lane's own rules begin, seen from the base station
+const N3=(m,l)=>[m,[m[0]+1,(m[1]+lane(l,0)[1])/2,2.2],[m[0]+2,lane(l,0)[1],.4],[m[0]+3.4,...lane(l,0).slice(1)],lane(l,GATE[l])];
+const N3U=N3(M1,'up'),N3D=rev(N3(M1,'down')),N3D2=rev(N3(M2,'down')),N6U=[lane('up',10.6),lane('up',24.3)],N6D=[lane('down',24.3),lane('down',10.6)],HELD=[-2.4,HALL_MAP.lanes.down.y,.82],WAIT=[lane('down',24.3),H(...HELD)],GO=[H(...HELD),...N3D];
+const all={t:H(-2.4,-4.4,3.8),d:[-.12,-1,.6],r:20.4,k:.5},left={t:[-11.6,-4,2],d:[-.16,-1,.6],r:9.4},top={t:H(-2.2,5,8.6),d:[-.15,-1,.45],r:9.4,k:.4},back={t:H(-6,7,9.8),d:[-.15,-1,.42],r:8.6,k:.5},
+ ident={t:H(-14.6,7.4,9.8),d:[-.08,-1,.42],r:6.4,k:.6},smf={t:H(6,4,8.8),d:[-.35,-1,.42],r:4},n4={t:H(5,-1.5,6),d:[-.36,-1,.5],r:7,k:.72},n2={t:[-12.4,-1,2.8],d:[-.14,-1,.55],r:8.8},upf={t:H(.6,-7,1.6),d:[-.2,-1,.95],r:8.4,k:.6},n3={t:[-9,-4,1],d:[-.14,-1,.75],r:11,k:.6},right={t:H(12,-7,1.6),d:[-.3,-1,.8],r:9.4,k:.6},
+ phone={t:[-17.7,-9.6,1.2],d:[-.25,-1,.4],r:3},wide=all,cells={t:[-15,-8,1.6],d:[-.3,-1,.6],r:5.6},ho={t:[-8,-3.4,2.2],d:[-.14,-1,.62],r:12.6,k:.55};
 const HTTP='HTTP/2 and JSON',on={laneU:1,laneD:1,rules:1,card:1,tile:1};
 window.SEQUENCES=[
 {id:'registration',n:'Registration',q:'How a phone checks in',src:'TS 23.502 §4.2.2.2.2',start:{},steps:[
@@ -27,7 +27,7 @@ window.SEQUENCES=[
  {t:'Their messages are now protected',p:'The AMF switches on security. From here, signalling between the phone and the AMF is integrity protected, and normally encrypted too.',v:all,on:['amf','phone'],ok:['amf','phone'],m:[[rev(UP1)],[rev(AIR)],[AIR],[UP1]],x:['Security Mode Command and Security Mode Complete','N1','NAS']},
  {t:'The AMF signs in with the records',p:'It tells the UDM that it now serves this phone, and fetches what the customer has subscribed to.',v:ident,on:['amf','udm'],m:[[fromA(-4.8)],[rev(fromA(-4.8))]],x:['Nudm_UECM_Registration, then Nudm_SDM_Get','N8',HTTP]},
  {t:'The AMF gets the house rules',p:'If the operator uses them, the PCF supplies rules on access and movement.',v:back,on:['amf','pcf'],m:[[fromA(-1.6)],[rev(fromA(-1.6))]],x:['Npcf_AMPolicyControl_Create','N15',HTTP]},
- {t:'The phone is registered',p:'It gets a temporary identity and a list of areas where it can move without checking in again. It is known, but not online: the lower deck is still dark.',v:all,on:['amf','phone'],m:[[rev(UP1)],[rev(AIR)]],s:{tile:1},x:['Registration Accept, carrying the 5G-GUTI and registration area','N1','NAS']}]},
+ {t:'The phone is registered',p:'It gets a temporary identity and a list of areas where it can move without checking in again. It is known, but not online: the lower floor is still dark.',v:all,on:['amf','phone'],m:[[rev(UP1)],[rev(AIR)]],s:{tile:1},x:['Registration Accept, carrying the 5G-GUTI and registration area','N1','NAS']}]},
 {id:'authentication',n:'Authentication',q:'How both sides prove who they are',src:'TS 33.501 §6.1.3.2',start:{},steps:[
  {t:'The UDM writes a challenge',p:'It holds the same secret key as the SIM. It makes a random challenge, a proof that the network is genuine and the answer it expects.',v:ident,on:['udm','ausf'],m:[[rev(AU)]],x:['Nudm_UEAuthentication_Get response, with RAND, AUTN and XRES*','N13',HTTP]},
  {t:'The AUSF keeps the answer',p:'It passes on the challenge and the proof, but only a hash of the expected answer.',v:ident,on:['ausf','amf'],m:[[rev(fromA(-6.2))]],x:['Nausf_UEAuthentication_Authenticate response, with RAND, AUTN and HXRES*','N12',HTTP]},
@@ -51,23 +51,23 @@ window.SEQUENCES=[
 {id:'packet',n:'A packet’s journey',q:'How a web page loads',src:'TS 23.501 §5.7.1 and §5.8',start:on,steps:[
  {t:'Up: the phone sends a packet',p:'The phone matches it to a QoS flow, which sets how it is treated, and sends it over the radio.',v:left,on:['phone','gnb'],m:[[AIR,'data']],x:['User packet, matched to a QoS flow (QFI)','Radio','SDAP, PDCP, RLC, MAC, PHY']},
  {t:'Up: the base station wraps it',p:'It puts the whole packet in an outer one, addressed to the UPF. The sleeve carries the tunnel number and the flow number.',v:n3,on:['gnb','upf'],m:[[N3U,'tunnel']],x:['User packet with TEID and QFI','N3','GTP-U, UDP port 2152']},
- {t:'Up: the UPF applies its rules',p:'It finds the matching rule, removes the sleeve, applies the speed limit and counts the bytes.',v:upf,on:['upf'],m:[[[[-.4,U,.7],[3.2,U,.7]],'data']],x:['PDR, then the FAR, QER and URR it points to','Inside the UPF','Rules installed earlier over PFCP']},
+ {t:'Up: the UPF applies its rules',p:'It finds the matching rule, removes the sleeve, applies the speed limit and counts the bytes.',v:upf,on:['upf'],m:[[[lane('up',-9.4),lane('up',10.6)],'unwrap']],x:['PDR, then the FAR, QER and URR it points to','Inside the UPF','Rules installed earlier over PFCP']},
  {t:'Up: out to the internet',p:'The original packet leaves with the phone’s own IP address still on it.',v:right,on:['upf'],m:[[N6U,'data']],x:['User packet','N6','Usually plain IP']},
  {t:'Down: the reply comes to the UPF',p:'The reply is addressed to the phone’s IP address. That address leads to the UPF, wherever the phone is.',v:right,on:['upf'],m:[[N6D,'data']],x:['User packet','N6','Usually plain IP']},
- {t:'Down: the UPF finds the session',p:'It matches the address to this phone’s session and picks the QoS flow.',v:upf,on:['upf'],m:[[[[3.2,D,.7],[-.4,D,.7]],'data']],x:['PDR match on the phone’s IP address','Inside the UPF','Rules installed earlier over PFCP']},
+ {t:'Down: the UPF finds the session',p:'It matches the address to this phone’s session and picks the QoS flow.',v:upf,on:['upf'],m:[[[lane('down',10.6),lane('down',-6)],'data']],x:['PDR match on the phone’s IP address','Inside the UPF','Rules installed earlier over PFCP']},
  {t:'Down: wrapped for the right base station',p:'The new sleeve carries the tunnel number of the phone’s current base station.',v:n3,on:['upf','gnb'],m:[[N3D,'tunnel']],x:['User packet with TEID and QFI','N3','GTP-U, UDP port 2152']},
- {t:'Down: over the radio to the phone',p:'The base station removes the sleeve and sends the packet. Look at the upper deck: the AMF and SMF did nothing at all.',v:all,on:['gnb','phone'],m:[[rev(AIR),'data']],x:['User packet','Radio','SDAP, PDCP, RLC, MAC, PHY']}]},
+ {t:'Down: over the radio to the phone',p:'The base station removes the sleeve and sends the packet. Look at the upper floor: the AMF and SMF did nothing at all.',v:all,on:['gnb','phone'],m:[[rev(AIR),'data']],x:['User packet','Radio','SDAP, PDCP, RLC, MAC, PHY']}]},
 {id:'idle',n:'Idle and paging',q:'How a sleeping phone is woken',src:'TS 23.502 §4.2.6 and §4.2.3',start:on,steps:[
  {t:'The phone goes quiet',p:'The base station notices that nothing is being sent, and asks the AMF to release the connection.',v:all,on:['gnb','amf'],m:[[UP1]],x:['UE Context Release Request','N2','NGAP']},
  {t:'The connection is released',p:'The AMF agrees. The phone’s radio link and its N2 connection are both let go, which saves battery.',v:all,on:['amf','gnb','phone'],m:[[rev(UP1)],[rev(AIR)]],x:['UE Context Release Command, then RRC Release','N2, then radio','NGAP, then RRC']},
  {t:'The UPF forgets the base station',p:'The AMF tells the SMF, and the SMF tells the UPF to drop the base station’s tunnel address.',v:n4,on:['amf','smf','upf'],m:[[AS],[N4]],late:{laneU:0,laneD:0},after:2,x:['Nsmf_PDUSession_UpdateSMContext, then Session Modification Request','N11, then N4','HTTP/2 and JSON, then PFCP']},
  {t:'The session itself stays',p:'The lane is dark, but the session card is still there. The phone keeps its IP address while it sleeps.',v:all,on:['smf'],m:[],x:['No message: the PDU session is kept, without a path to the base station','None','None']},
- {t:'A packet arrives for it',p:'The UPF has no base station to send it to, so it holds the packet.',v:right,on:['upf'],m:[[N6D,'data']],late:{held:1},after:1,x:['User packet, buffered under the FAR','N6','Usually plain IP']},
+ {t:'A packet arrives for it',p:'The UPF has no base station to send it to, so it holds the packet.',v:right,on:['upf'],m:[[WAIT,'data']],late:{held:1},after:1,x:['User packet, buffered under the FAR','N6','Usually plain IP']},
  {t:'The UPF tells the SMF',p:'It reports that data is waiting.',v:n4,on:['upf','smf'],m:[[rev(N4)]],x:['Session Report Request','N4','PFCP']},
  {t:'The SMF asks the AMF to find the phone',p:'The SMF knows the session. Only the AMF knows roughly where the phone is.',v:top,on:['smf','amf'],m:[[rev(AS)]],x:['Namf_Communication_N1N2MessageTransfer','N11',HTTP]},
  {t:'The AMF pages a whole area',p:'It knows the area but not the cell, so every base station in that area calls. Two are shown here.',v:ho,on:['amf','gnb','gnb2'],m:[[rev(UP1)],[rev(UP2)]],late:{page:1},after:1,x:['Paging','N2, then radio','NGAP, then RRC']},
  {t:'The phone wakes and answers',p:'It hears its temporary identity being called and replies through the cell it is in.',v:all,on:['phone','gnb','amf'],m:[[AIR],[UP1]],s:{page:0},x:['Service Request','N1, carried inside N2','NAS, in NGAP']},
- {t:'The path is rebuilt',p:'The SMF gives the UPF the base station’s new tunnel address. The lane lights again and the held packet is delivered.',v:all,on:['smf','upf','phone'],m:[[AS],[N4],[N3D,'tunnel'],[rev(AIR),'data']],late:{laneU:1,laneD:1,held:0},after:2,x:['Nsmf_PDUSession_UpdateSMContext, then Session Modification Request','N11, then N4','HTTP/2 and JSON, then PFCP']}]},
+ {t:'The path is rebuilt',p:'The SMF gives the UPF the base station’s new tunnel address. The lane lights again and the held packet is delivered.',v:all,on:['smf','upf','phone'],m:[[AS],[N4],[GO,'wrap'],[rev(AIR),'data']],late:{laneU:1,laneD:1,held:0},after:2,x:['Nsmf_PDUSession_UpdateSMContext, then Session Modification Request','N11, then N4','HTTP/2 and JSON, then PFCP']}]},
 {id:'handover',n:'Handover',q:'How the path follows a moving phone',src:'TS 23.502 §4.9.1.2.2',start:{...on,tun:1},steps:[
  {t:'The phone reaches a new base station',p:'The two base stations have already arranged the move between themselves. The bright tunnel still leads to the old one, which passes waiting data across.',v:cells,on:['phone','gnb2'],s:{at:1},m:[[AIR2],[HO,'data']],x:['Handover complete, with data forwarded between base stations','Radio and Xn','RRC, and GTP-U on Xn']},
  {t:'The new base station tells the AMF',p:'It says the phone is here now, and gives its own tunnel address.',v:ho,on:['gnb2','amf'],m:[[UP2]],x:['Path Switch Request','N2','NGAP']},
@@ -82,5 +82,5 @@ window.TOUR_BOARD={id:'tour',n:'Guided tour',src:'',start:{card:1,tile:1},steps:
  {v:n4,on:['smf','upf'],m:[[N4],[rev(N4)]],late:{laneU:1,laneD:1,rules:1,tun:1},after:1},
  {v:cells,on:['phone','gnb','gnb2'],m:[[HO],[AIR2]],s:{at:1,laneU:1,laneD:1,rules:1,tun:1},late:{tun:2},after:1},
  {v:wide,on:['phone','gnb2','amf','smf','upf'],m:[[rev(UP2)],[rev(AIR2)],[AS],[N4]],s:{at:1,laneU:1,laneD:1,rules:1,tun:2},late:{laneU:0,laneD:0,rules:0,tun:0},after:3}]};
-window.TUNNELS={1:N3D,2:N3D2};
+window.TUNNELS={1:N3D,2:N3D2};HALL_MAP.held=H(...HELD);
 }
