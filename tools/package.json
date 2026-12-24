@@ -1,0 +1,17 @@
+{
+  "name": "5g-visualization-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash build.sh",
+    "bundle": "esbuild lib.mjs --bundle --minify --format=iife --global-name=THREE --outfile=../site/three-bundle.js",
+    "check": "node check.mjs phone && node check.mjs phone reduce && node check.mjs laptop",
+    "shots": "node shots.mjs 390 800 1 build/shot network phone base fibre core upf support internet"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.187.0"
+  }
+}

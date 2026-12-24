@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>5G network in 3D</title>
+<meta name="claude:search" content="An interactive 3D model of a 5G network that zooms from a city street down into the 5G core. Follow a video from the internet to a phone, step inside the core building, open the AMF, SMF, UPF and every supporting function, search for terms such as TEID or QoS flow, and play six step-by-step sequences: registration, authentication, session setup, a packet's journey, paging and handover.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="view" aria-label="3D model of the 5G network. Use the buttons to move between its parts."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<header id="bar"><nav id="trail" aria-label="Where you are"></nav>
+<div class="tools"><button id="play" aria-label="Pause movement"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><button id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Search</span></button></div></header>
+<div id="load" role="status">Loading the city…</div>
+<section id="search" role="dialog" aria-label="Search" hidden><div class="row top"><input id="query" type="search" placeholder="Try UPF, tunnel or paging" aria-label="Search parts and terms" autocomplete="off"><button id="closesearch">Close</button></div><div id="results"></div></section>
+<main id="panel">
+<section id="place"><div id="about" aria-live="polite"><div class="row top"><h1 id="heading"></h1><button id="more" aria-pressed="false" title="Show the technical detail">Expert</button></div><p id="text"></p></div><p id="expert" hidden></p>
+<div class="row" id="actions"><button id="enter" class="main">Step inside the core</button><button id="start">See it step by step</button></div>
+<nav id="parts" aria-label="Parts you can open"></nav></section>
+<section id="menu" hidden aria-label="Step-by-step sequences"><div class="row top"><h2>See how the core works</h2><button id="closelist">Close</button></div><div id="list"></div></section>
+<section id="seq" hidden aria-label="Step by step"><div class="row top"><span id="count"></span><button id="close">Close</button></div><div id="progress"></div>
+<div aria-live="polite"><h2 id="st"></h2><p id="sp"></p><dl id="sx" hidden></dl></div>
+<div class="row"><button id="back">Back</button><button id="next" class="main">Next</button><button id="auto" aria-pressed="false">Play all</button><button id="seqmore" aria-pressed="false">Expert detail</button></div></section>
+</main>
+<script>
+// Say what went wrong instead of waiting silently.
+function fail(why){const l=document.getElementById('load');if(l){l.textContent='The 3D view could not start: '+why;l.setAttribute('role','alert')}}
+addEventListener('error',e=>{if(e.message)fail(e.message);else if(e.target.tagName==='SCRIPT')fail('a file did not load')},true);
+addEventListener('unhandledrejection',e=>fail(String(e.reason&&e.reason.message||e.reason)));
+</script>
+<script src="three-bundle.js"></script>
+<script src="places.js"></script>
+<script src="sequences.js"></script>
+<script src="city-model.js"></script>
+<script src="app.js"></script>
+<script src="core-board-model.js" async onload="boardReady()"></script>
+</body></html>
