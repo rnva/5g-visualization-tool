@@ -5,7 +5,7 @@
   "scripts": {
     "build": "bash build.sh",
     "bundle": "esbuild lib.mjs --bundle --minify --format=iife --global-name=THREE --outfile=../site/three-bundle.js",
-    "check": "node check.mjs phone && node check.mjs phone reduce && node check.mjs laptop && node check-flat.mjs",
+    "check": "node check.mjs phone && node check.mjs phone reduce && node check.mjs laptop && node check-flat.mjs && node check-acronyms.mjs",
     "shots": "node shots.mjs 390 800 1 build/shot network phone base fibre core upf support internet"
   },
   "devDependencies": {
