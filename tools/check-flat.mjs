@@ -5,7 +5,7 @@ for(const [width,height] of [[360,740],[1100,760]]){const {page,errors,close}=aw
  for(const name of ['Phone','Layers','MAC']){await page.locator('#flat button',{hasText:new RegExp('^'+name+'$')}).first().click()}
  ok('reaches MAC',(await page.textContent('.detail h2')).startsWith('MAC'));
  await page.getByRole('button',{name:'Back to Layers'}).click();await page.locator('.chain button',{hasText:'UPF'}).click();await page.locator('.detail summary').click();
- ok('expert detail opens',await page.locator('.detail details p').isVisible());ok('six sequences',await page.locator('#flat>details').count()===6);
+ ok('expert detail opens',await page.locator('.detail details p').isVisible());ok('sequences, tour and layers',await page.locator('#flat>details').count()===9);
  ok('no sideways scroll',await page.evaluate('document.documentElement.scrollWidth<=innerWidth'));ok('no errors',!errors.length);
  if(process.argv[2])await page.screenshot({path:`${process.argv[2]}_${width}.jpg`,type:'jpeg',quality:86});await close()}
 console.log(bad?bad+' failed':'all passed','flat');process.exit(bad?1:0);

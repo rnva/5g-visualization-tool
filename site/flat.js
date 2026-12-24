@@ -17,6 +17,10 @@ function flat(why){
  const top=make('div','','row signal'),low=make('div','','row data');top.append(make('span','Signalling'),...['amf','smf','support','doors'].map(k=>button(k)));low.append(make('span','User data'),button('upf'));deck.append(button('core'),top,low);
  chain.append(button('phone'),button('base'),button('fibre'),deck,button('internet'));root.append(chain,detail);
  root.append(make('h2','Step by step'));for(const q of SEQUENCES){const d=make('details'),l=make('ol');d.append(make('summary',q.n+': '+q.q),l);for(const s of q.steps){const li=make('li');li.append(make('b',s.t),make('span',s.p));l.append(li)}root.append(d)}
+ const fold=(name,items)=>{const d=make('details'),l=make('ol');d.append(make('summary',name),l);for(const[a,b]of items){const li=make('li');li.append(make('b',a),make('span',b));l.append(li)}root.append(d)};
+ root.append(make('h2','More ways to look at it'));fold('Guided tour: what happens when you tap play',TOUR.map(s=>[s.t,s.p+(s.c?' '+s.c+'.':'')]));
+ fold('Security: which keys protect which link',LENS.security.links.map(l=>[l.n+': '+l.k,l.s]));
+ fold('Coverage: how far each radio band reaches',LENS.coverage.bands.map(b=>[b.n+': about '+(b.km[0]<1?b.km[0]*1000+' m':b.km[0]+' km'),'Edge of service with a blocked view. Assumes '+b.a+'. Calculated peak for one phone: '+(b.peak<1000?b.peak+' Mbit/s':(b.peak/1000).toFixed(2)+' Gbit/s')+'.']));
  root.append(make('h2','Glossary'));const g=make('dl');for(const [t,d] of TERMS)g.append(make('dt',t),make('dd',d));root.append(g);
  document.body.append(root);pick('core');window.flatReady=true;
 }

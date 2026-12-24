@@ -31,5 +31,23 @@ for(const [from,to,k] of [['network','core',.93],['core','upf',.95],['upf','core
 await page.evaluate(()=>view.go('core'));await tick();await page.click('#start');
 for(const id of ['registration','authentication','session','packet','idle','handover']){await page.click('#seq-'+id);if(await page.getAttribute('#seqmore','aria-pressed')==='false')await page.click('#seqmore');let n=0;for(;;){n++;await tick(12);const top=await page.evaluate("document.getElementById('seq').getBoundingClientRect().top");ok(id+' panel fits',top>60);const last=await page.textContent('#next')==='Finish';await page.click('#next');if(last)break}ok(id+' returns to the list',await page.isVisible('#menu'));console.log(id,n,'steps')}
 await page.click('#seq-session');await tick(5);await page.click('#trail button:first-child');await tick();ok('the trail leaves a sequence',await cur()==='network'&&await page.isVisible('#place')&&!await page.isVisible('#seq'));
+// layers
+const closed=async name=>ok(name,await page.evaluate("view.lens===null&&view.tour===-1")&&await page.isVisible('#place'));
+await page.evaluate(()=>view.layersReady);await page.evaluate(()=>view.go('upf'));await tick();
+await page.click('#lenses');await page.click('#lens-security');await tick();ok('security opens',await page.evaluate('view.lens')==='security'&&await page.isVisible('#lens'));
+for(let i=0;i<6;i++){await page.locator('#links button').nth(i).click();await tick(60);const p=await page.evaluate(i=>{const[x,y,z]=LENS.security.links[i].pin,v=view.camera.position.clone().set(x,z,-y).project(view.camera),b=document.getElementById('lens').getBoundingClientRect();return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,top:b.top,left:b.left}},i);
+ ok('link '+i+' in the free space '+JSON.stringify(p),p.y>40&&p.x>0&&(phone?p.y<p.top&&p.x<360:p.x<p.left));ok('link '+i+' explained',(await page.textContent('#lk')).length>5)}
+await page.keyboard.press('Escape');await tick();await closed('Escape closes the layer');ok('back where you were',await cur()==='upf');
+await page.evaluate(()=>view.go('network'));await tick();const shown=()=>page.evaluate(()=>view.count());const n0=await shown();
+await page.click('#lenses');await page.click('#lens-coverage');await tick();ok('coverage shows only the map',await shown()<=4);
+await page.fill('#users','10');ok('speeds are shared',(await page.textContent('#bands')).includes('174 Mbit/s'));await page.locator('#edges button').nth(1).click();ok('good signal',(await page.textContent('#bands')).includes('140 m'));
+await page.click('#closelens');await tick();await closed('coverage closes');ok('the city is back',await shown()===n0);
+for(const k of ['sig','data','all']){await page.click('#lenses');await page.click('#lens-'+k);await tick(5);ok('traffic '+k,await page.evaluate('view.kind')===k&&await page.isHidden('#lensmenu'))}
+await page.click('#lenses');await page.click('#lens-security');await tick();await page.click('#lenses');await page.click('#lens-coverage');await tick();await page.click('#trail button:first-child');await tick();await closed('the trail leaves a layer');ok('the city is back again',await shown()===n0);
+// guided tour
+await page.click('#ride');for(let i=0;i<10;i++){await tick(60);ok('tour step '+(i+1),await page.evaluate('view.tour')===i&&await page.isVisible('#tour'));ok('tour fits '+i,await page.evaluate("document.getElementById('tour').getBoundingClientRect().top")>60);if(i<9)await page.click('#tnext')}
+await page.click('#tback');await tick();ok('tour back',await page.evaluate('view.tour')===8);await page.click('#tnext');await tick();await page.click('#tnext');await tick();await closed('tour finishes');ok('tour ends at home',await cur()==='network');
+if(!reduce){await page.click('#ride');await tick(420);ok('tour plays by itself',await page.evaluate('view.tour')>=1);await page.click('#tauto');const t=await page.evaluate('view.tour');await tick(420);ok('tour pauses',await page.evaluate('view.tour')===t)}else{await page.click('#ride');await tick(420);ok('no autoplay with reduced motion',await page.evaluate('view.tour')===0)}
+await page.keyboard.press('ArrowRight');await tick(20);await page.click('#lenses');await page.click('#lens-security');await tick();ok('a layer ends the tour',await page.evaluate("view.tour===-1&&view.lens==='security'"));await page.click('#closelens');await tick();await closed('and closes');
 await page.click('#play');ok('play button',(await page.getAttribute('#play','aria-label'))===(reduce?'Pause movement':'Play movement'));
 ok('no page errors',!errors.length);console.log(bad?bad+' failed':'all passed',phone?'phone':'laptop',reduce?'reduced motion':'');await close();process.exit(bad?1:0);

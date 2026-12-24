@@ -12,6 +12,7 @@ def lin(h):
 MATS={ # name: colour, roughness, metal, emission
  'Case':('#24272C',.38,.3,0),'Metal':('#A9AEB4',.32,.85,0),'Board':('#1E3A3A',.55,.1,0),'Chip':('#2A2D33',.35,.2,0),'Shield':('#C4C8CB',.35,.7,0),'Cell':('#D9DAD7',.5,0,0),
  'White':('#F4F4F1',.4,0,0),'Pale':('#C9CCCB',.6,0,0),'Gold':('#D8AE5E',.3,.8,0),'Orange':('#F26A1B',.45,0,.5),'Violet':('#7B52DC',.4,0,.5),'Teal':('#14A89A',.4,0,.4),'Ink':('#1D2025',.5,0,0),
+ 'Park':('#9DB38B',.8,0,0),'Water':('#86AEC6',.3,0,0),
  'Wall':('#D3D5D3',.8,0,0),'Floor':('#EFEDE8',.8,0,0),'Fan':('#2B2E33',.5,.2,0),'Glass':('#CDBFF3',.08,0,0)}
 M={}
 for n,(c,ro,me,em) in MATS.items():

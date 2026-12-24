@@ -76,5 +76,11 @@ window.SEQUENCES=[
  {t:'The UPF switches tunnels',p:'It sends an end marker down the old tunnel, then uses the new one. The marker helps the new base station keep packets in order.',v:ho,on:['upf','gnb','gnb2'],m:[[N3D,'marker'],[N3D2,'tunnel']],late:{tun:2},after:1,x:['End marker, then user packets with the new TEID','N3','GTP-U']},
  {t:'The old base station is freed',p:'The AMF confirms, and the old base station lets go. The UPF never changed, so the phone kept its IP address throughout.',v:wide,on:['amf','gnb2','gnb'],m:[[rev(UP2)],[rev(HO)]],x:['Path Switch Request Acknowledge, then UE Context Release','N2, then Xn','NGAP, then XnAP']}]}
 ];
+// Four moments of the guided tour that play on the board (see tour.js).
+window.TOUR_BOARD={id:'tour',n:'Guided tour',src:'',start:{card:1,tile:1},steps:[
+ {v:all,on:['phone','gnb','amf','smf'],m:[[AIR],[UP1],[AS]]},
+ {v:n4,on:['smf','upf'],m:[[N4],[rev(N4)]],late:{laneU:1,laneD:1,rules:1,tun:1},after:1},
+ {v:cells,on:['phone','gnb','gnb2'],m:[[HO],[AIR2]],s:{at:1,laneU:1,laneD:1,rules:1,tun:1},late:{tun:2},after:1},
+ {v:wide,on:['phone','gnb2','amf','smf','upf'],m:[[rev(UP2)],[rev(AIR2)],[AS],[N4]],s:{at:1,laneU:1,laneD:1,rules:1,tun:2},late:{laneU:0,laneD:0,rules:0,tun:0},after:3}]};
 window.TUNNELS={1:N3D,2:N3D2};
 }

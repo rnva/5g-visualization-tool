@@ -4,12 +4,18 @@ An interactive model of a 5G network. It zooms from a city street, through the b
 
 ![The city, the core building and the internet](docs/city.jpg)
 
+| Security layer | Coverage map |
+| --- | --- |
+| ![The network at night, with protected links in teal](docs/security.jpg) | ![Three rings around one mast on a map to scale](docs/coverage.jpg) |
+
 ## What you can do
 
 - **Zoom** by scrolling, pinching, clicking a part or using the buttons. The trail at the top shows where you are, and Esc goes one level up.
 - **Open 50 places**: the phone with its SIM, modem, antennas and five protocol layers, the base station with its antenna panel, RU, DU and CU, three server halls, every function in the core and each packet rule in the UPF.
 - **Watch one mechanism at a time** in twelve moving close-ups: SIM keys, radio tiles, the identity check, the challenge, a policy rule, finding a function, slices, a service call, the tunnel wrapper, delay budgets, a local exit and session anchors. Seven have a control, such as "SMF 1 goes silent".
 - **Play six sequences** step by step: registration, authentication, session setup, a packet's journey, paging and handover.
+- **Take the tour**: ten steps that follow one tap on play, from the phone waking up to the phone resting again. It plays by itself, with pause, back and next.
+- **Switch layers**: signalling or user data alone, *Security* (which keys protect which link) and *Coverage map* (how far 700 MHz, 3.5 GHz and 28 GHz reach, on a separate map that is to scale).
 - **Search** parts and terms, such as TEID, PFCP or QoS flow. Press `/` to start.
 - **Switch on Expert** for message names, protocols and 3GPP clause numbers.
 
@@ -29,10 +35,10 @@ Then open http://localhost:8000. It needs a browser with WebGL 2. Without it, a 
 
 | Folder | Contents |
 | --- | --- |
-| `site/` | The page. `places.js` holds the places and glossary, `sequences.js` the six sequences, `app.js` the 3D view, `flat.js` the version without 3D. The two `*-model.js` files and `three-bundle.js` are generated. |
+| `site/` | The page. `places.js` holds the places and glossary, `sequences.js` the six sequences, `closeups.js` what moves in each close-up, `layers.js` the layers, `tour.js` the tour, `app.js` the 3D view, `flat.js` the version without 3D. The two `*-model.js` files and `three-bundle.js` are generated. |
 | `blender/` | The Blender scenes and the Python scripts that build them. |
 | `tools/` | Scripts that turn the scenes into page files, and the tests. |
-| `docs/` | Pictures rendered in Blender. |
+| `docs/` | Pictures rendered in Blender, and screenshots of the page. |
 
 To change a text, edit `places.js` or `sequences.js` and reload.
 
@@ -52,4 +58,4 @@ To render a picture: `python blender/city.py city,street,core 100 48 final` (cam
 
 ## Accuracy
 
-The model is not to scale. The phone and antenna panel are typical layouts, based on published teardowns and base station patents, not a real product. Round-trip times to the server halls are Ericsson's figures. Explanations are simplified. Clause numbers refer to 3GPP specifications and were read on sites that republish them, so check the official text before quoting it. Except for session setup, the message names in the sequences have not been checked against the 3GPP text.
+The city model is not to scale; the coverage map is. Its ranges and speeds are calculated estimates, and the assumptions are shown beside them. IPsec on N2, N3 and N4 is something 3GPP requires equipment to support, while the operator decides whether to use it. The phone and antenna panel are typical layouts, based on published teardowns and base station patents, not a real product. Round-trip times to the server halls are Ericsson's figures. Explanations are simplified. Clause numbers refer to 3GPP specifications and were read on sites that republish them, so check the official text before quoting it. Except for session setup, the message names in the sequences have not been checked against the 3GPP text.
