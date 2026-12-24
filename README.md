@@ -17,6 +17,7 @@ An interactive model of a 5G network. It zooms from a city street, through the b
 - **Take the tour**: ten steps that follow one tap on play, from the phone waking up to the phone resting again. It plays by itself, with pause, back and next.
 - **Switch layers**: signalling or user data alone, *Security* (which keys protect which link) and *Coverage map* (how far 700 MHz, 3.5 GHz and 28 GHz reach, on a separate map that is to scale).
 - **Search** parts and terms, such as TEID, PFCP or QoS flow. Press `/` to start.
+- **Click an acronym**, such as AMF or RLC, to see what it stands for. Dotted lines mark them.
 - **Switch on Expert** for message names, protocols and 3GPP clause numbers.
 
 Orange is user data and violet is signalling, everywhere.
@@ -35,7 +36,7 @@ Then open http://localhost:8000. It needs a browser with WebGL 2. Without it, a 
 
 | Folder | Contents |
 | --- | --- |
-| `site/` | The page. `places.js` holds the places and glossary, `sequences.js` the six sequences, `closeups.js` what moves in each close-up, `layers.js` the layers, `tour.js` the tour, `app.js` the 3D view, `flat.js` the version without 3D. The two `*-model.js` files and `three-bundle.js` are generated. |
+| `site/` | The page. `places.js` holds the places and glossary, `sequences.js` the six sequences, `acronyms.js` what each acronym stands for, `closeups.js` what moves in each close-up, `layers.js` the layers, `tour.js` the tour, `app.js` the 3D view, `flat.js` the version without 3D. The two `*-model.js` files and `three-bundle.js` are generated. |
 | `blender/` | The Blender scenes and the Python scripts that build them. |
 | `tools/` | Scripts that turn the scenes into page files, and the tests. |
 | `docs/` | Pictures rendered in Blender, and screenshots of the page. |
