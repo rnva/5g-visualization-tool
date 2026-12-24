@@ -88,3 +88,4 @@ button.ac.ac.ac:hover,button.ac.ac.ac[aria-expanded=true]{background:#e6defa}
 .fullname{margin-bottom:8px;font-weight:600;color:var(--violet)}
 .acard{position:fixed;z-index:6;width:min(300px,calc(100% - 16px));padding:12px 14px;background:#fff;border-radius:12px;box-shadow:0 6px 28px #1d202540;font-size:15px;outline:0}
 .acard .aname{font-size:13px;font-weight:600;color:var(--soft)}.acard .afull{margin:1px 0 5px;font-size:17px;font-weight:700;line-height:1.25;color:var(--violet)}.acard .anote{margin-top:6px;font-size:13px;color:var(--soft)}
+#now{min-height:3.6em;padding:8px 12px;border-left:4px solid #f26a1b;border-radius:0 8px 8px 0;background:#fdeee3;font-size:14px;font-weight:600}

@@ -56,7 +56,7 @@ function shade(p){const core=step>=0||inCore(p),size=core?25:p===HOME||p.id==='i
  for(const n of['City','Internet'])if(groups[n])groups[n].traverse(o=>{if(o.isMesh)o.castShadow=!core&&o.userData.solid});
  R.shadowMap.autoUpdate=core;R.shadowMap.needsUpdate=true}
 
-const movers=[],open01={},opened=id=>open01[id]||0;           // parts that open, and how far each place is open
+const movers=[],open01={},opened=id=>open01[PACKET_ROWS.includes(id)?'phone':id]||0;           // parts that open, and how far each place is open
 
 // ---- moving between places
 function go(p,{now,word,guide}={}){if(typeof p==='string')p=PLACES[p];if(!guide)tour=-1;if(lens)unlens();if(step>=0){step=-1;auto=false;hideAll();paint()}only(guide?'tour':'place');const deeper=line(p).length>line(cur).length;settle(p,word);roaming=false;
@@ -117,18 +117,15 @@ const beam=new THREE.Mesh(new THREE.ConeGeometry(5.2,1,40,1,true),new THREE.Mesh
 {const a=W([-60.4,6.4,17]),b=W([-93.2,-17.2,7.5]),l=a.distanceTo(b);beam.scale.y=l;beam.position.copy(a).lerp(b,.5);beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),a.clone().sub(b).normalize());S.add(beam)}
 const rippleGeo=new THREE.TorusGeometry(1,.035,8,72);
 const ripples=[0,1,2].map(i=>{const m=new THREE.Mesh(rippleGeo,new THREE.MeshBasicMaterial({color:VIOLET,transparent:true,depthWrite:false}));m.rotation.x=Math.PI/2;m.position.copy(W([-59.5,7.2,17]));m.userData.k=i/3;S.add(m);return m});
-// The packet that passes the five protocol layers and gains a ring at each one.
-const RING=['#8a63f0','#14a89a','#4f8df0','#e0a63a','#f26a1b'],LAYERS=['sdap','pdcp','rlc','mac','phy'];
-const parcel=new THREE.Group(),parcelRings=RING.map((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.5,.09,10,36),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.3,roughness:.4}));m.rotation.x=Math.PI/2;m.position.y=.52-i*.26;parcel.add(m);return m});
-{const g=new THREE.CapsuleGeometry(.34,1.15,8,20);parcel.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:ORANGE,emissive:ORANGE,emissiveIntensity:.35,roughness:.4})))}parcel.visible=false;S.add(parcel);
+// The board beside the phone that shows how a packet changes in five steps. It is built in packet.js, and a cord joins it to the modem.
+const pack=packetStage(THREE),packed=new THREE.Group();let told=-1;
 // Narrow beams that take turns, as when the panel searches for phones.
 const beams=[...Array(8)].map((_,i)=>{const g=new THREE.ConeGeometry(.75,9,24,1,true);g.translate(0,-4.5,0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#ff8a3c',transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false})),a=(i-3.5)*.23;
  m.position.copy(W([-59.5,3.45,17.1]));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),W([Math.sin(a),-Math.cos(a),-.22]).normalize());m.visible=false;S.add(m);return m});
-function insides(){const inside=line(cur),deep=step<0&&inside.includes(PLACES.phone),one=LAYERS.indexOf(cur.id);
- parcel.visible=deep&&opened('phone')>.6;if(parcel.visible){let z;                    // height above the middle of the stack; layer i is at 5.2-2.5i
-  if(one>=0)z=5.2-2.5*one+1.05*Math.cos((still?.7:time*.9%Math.PI/Math.PI)*Math.PI);
-  else{const u=still?.72:time*.11%1,p=u*6,n=Math.floor(p);z=6.45-2.5*(n+smooth(clamp((p-n-.3)/.7,0,1)));if(z<-7.2)z=-7.2}
-  parcel.position.copy(W([-86.22,-21.79,6.7+z]));parcelRings.forEach((m,i)=>m.visible=z<5.2-2.5*i)}
+function insides(dt=0){const deep=step<0&&line(cur).includes(PLACES.phone)&&opened('phone')>.6,own=deep&&!!CLOSEUPS[cur.id]&&!stages[cur.id];
+ packed.visible=deep&&opened('phone')>.95;let now=-1;
+ if(deep){if(dt&&play&&!CLOSEUPS[cur.id]?.tick)since+=dt*(tour>=0?2:1);now=pack.tick(cur.id,since,option,still)}
+ now=cur.id==='layers'&&tour<0&&deep?now:-1;if(now!==told||own){told=now;$('now').hidden=now<0;if(now>=0)$('now').textContent=PACKET_NOW[now]}
  const sweep=step<0&&cur.id==='antenna';beams.forEach((m,i)=>{m.visible=sweep&&opened('base')>.6;m.material.opacity=still?.14:.05+.4*Math.max(0,1-Math.abs((time*1.6%9)-i-.5))});
  const outside=step<0&&(!cur.up||cur.up===HOME)&&kind!=='data';beam.visible=outside;for(const m of ripples)m.visible=outside}
 // ---- close-ups: exhibits that show one mechanism. What each one does is in closeups.js.
@@ -174,6 +171,10 @@ const cityReady=Promise.all(['CITY','INSIDES','EXHIBITS'].map(model)).then(([g,i
  shows.scene.traverse(o=>{const m=/^([a-z]+)_(\w+)$/.exec(o.name);if(m&&!o.isMesh&&CLOSEUPS[m[1]])bits[o.name]={o,at:o.position.clone()};if(/^Show_/.test(o.name))stages[o.name.slice(5)]=o});inner.scene.add(shows.scene);
  inner.scene.traverse(o=>{const u=o.userData;if(u.place)movers.push({o,place:u.place,at:o.position.clone(),by:u.open&&W(u.open),turn:u.turn,grow:u.grow});if(u.grow){o.visible=false;o.scale.setScalar(.001)}
   if(!o.isMesh)return;const glass=o.material.name==='InGlass';if(glass)Object.assign(o.material,{transparent:true,opacity:.34,depthWrite:false});o.castShadow=o.receiveShadow=!glass});S.add(inner.scene);
+ // packet.js takes the place of the plain shelf in the Blender scene
+ {const i=movers.findIndex(m=>/^Phone.layers$/.test(m.o.name)),shelf=movers[i];pack.root.quaternion.copy(shelf.o.quaternion);pack.root.position.set(-.5,0,1.3).applyQuaternion(pack.root.quaternion).add(shelf.o.position);shelf.o.visible=false;movers[i]={...shelf,o:pack.root};S.add(pack.root,packed);
+  pack.root.updateMatrixWorld();const a=W(PLACES.modem.t).add(W([.85,-.4,0])),b=new THREE.Vector3(...pack.door).applyMatrix4(pack.root.matrixWorld),mid=a.clone().lerp(b,.5);mid.y+=.9;mid.add(new THREE.Vector3(-.5,0,.8));
+  packed.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,mid,b]),40,.07,8),new THREE.MeshStandardMaterial({color:ORANGE,emissive:ORANGE,emissiveIntensity:.35,roughness:.4})))}
  for(const e of[...g.scene.children]){groups[e.name.replace(/_/g,' ')]=e;
   e.traverse(o=>{if(!o.isMesh)return;const m=o.material,glass=m.name==='CityGlass';if(glass)Object.assign(m,{transparent:true,opacity:.2,depthWrite:false,roughness:.05});if(m.name==='CityWindow')m.envMapIntensity=1.7;
    o.userData.solid=!glass;o.castShadow=o.receiveShadow=!glass});S.add(e)}
@@ -312,6 +313,7 @@ addEventListener('keydown',e=>{const typing=e.target===$('query');
 
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();if(lens)move(link<0?L().v:L().links[link].v,true);else if(step>=0)move(STEPS[step].v,true);else if(tour>=0)move(cur,true);else if(!roaming)go(cur,{now:true});R.shadowMap.needsUpdate=true}
 addEventListener('resize',size);
+let haze=0;                                                 // the city fades while you follow a packet through its steps
 let skip=false;                                             // tests move the camera without drawing
 // On a slow device, draw fewer pixels rather than fewer frames.
 let slow=0,seen=0;
@@ -319,8 +321,8 @@ function pace(ms){if(ms>200||document.hidden)return;slow+=ms;if(++seen<45)return
 let last=performance.now();
 function frame(now){if(window.ready)pace(now-last);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
  if(fly)travel(dt);const k=still?1:Math.min(1,dt*5);free();off.x+=(off.tx-off.x)*k;off.y+=(off.ty-off.y)*k;
- const d=C.position.distanceTo(O.target);C.near=clamp(d*.03,.12,4);S.fog.near=d+90;S.fog.far=d+620;C.setViewOffset(innerWidth,innerHeight,off.x,off.y,innerWidth,innerHeight);
- O.update();roam();unfold(dt);if(play){if(mix)mix.update(dt);if(flow[0].visible||flow[1].visible)traffic(dt);else time+=dt}insides();closeup(dt);if(step>=0)run(dt);tourTick(dt);lensTick();C.updateMatrixWorld();if(!fly||tags.length)place();if(!skip)R.render(S,C)}
+ const d=C.position.distanceTo(O.target);C.near=clamp(d*.03,.12,4);haze+=((line(cur).includes(PLACES.layers)&&step<0&&!lens?1:0)-haze)*k;S.fog.near=d+90-87*haze;S.fog.far=d+620-545*haze;C.setViewOffset(innerWidth,innerHeight,off.x,off.y,innerWidth,innerHeight);
+ O.update();roam();unfold(dt);if(play){if(mix)mix.update(dt);if(flow[0].visible||flow[1].visible)traffic(dt);else time+=dt}insides(dt);closeup(dt);if(step>=0)run(dt);tourTick(dt);lensTick();C.updateMatrixWorld();if(!fly||tags.length)place();if(!skip)R.render(S,C)}
 playing();size();traffic(1);
 window.view={openLens,pickLink,guide,layersReady,get lens(){return lens},get tour(){return tour},get kind(){return kind},count:()=>S.children.filter(c=>c.visible).length,go,frame,open,run,begin,list,find,matches,camera:C,controls:O,get cur(){return cur.id},roam:()=>{roaming=true},opened,info:R.info,skip:v=>skip=v,point:id=>PLACES[id].at,
  where:id=>{const p=W(shape(PLACES[id]).t).project(C);return{x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight}}};
