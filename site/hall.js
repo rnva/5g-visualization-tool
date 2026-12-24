@@ -4,15 +4,15 @@ window.H=(x,y,z)=>[.7*x-1.7,.7*y+2.9,.7*z-.86];
 {
 // Machines: where a message arrives, in the hall's coordinates.
 const X={ausf:-19.5,udm:-15,udr:-10.6,pcf:-6,chf:-1.8,nrf:3.4,nssf:11.4,scp:15.7,nwdaf:20};
-const SPOT={amf:H(-11.2,4.8,8.7),smf:H(6.8,5.2,11.7),n2:H(-24,2.6,7),upf:H(6.8,-4.6,4.4)};
+const SPOT={amf:H(-11.2,3.4,8.7),smf:H(6.8,4.3,11),n2:H(-24,2.6,7),upf:H(6.8,-4.6,4.4)};
 for(const k in X)SPOT[k]=H(X[k],9.6,12.6);
 // A request flies in an arc from one machine to another.
 const arc=(a,b,h=1.7)=>{const p=SPOT[a],q=SPOT[b];return[...Array(11)].map((_,i)=>{const u=i/10;return[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,p[2]+(q[2]-p[2])*u+4*h*u*(1-u)]})};
-const N2=[H(-24.4,2.6,7),H(-15.6,2.6,7),H(-13,3.4,8),SPOT.amf];
+const N2=[H(-24.4,2.6,7),H(-15.6,2.6,7),H(-13,3,8),SPOT.amf];
 const N4=[SPOT.smf,H(6.8,1.8,8.9),H(6.8,-1.5,8.9),H(6.8,-1.5,4.3),H(6.8,-4.6,4.3)];
 const back=p=>[...p].reverse();
 // The outline that lights up when a message arrives: middle, width, depth.
-const FRAME={amf:[...H(-11.2,5.6,6.48),8.4,4.6],smf:[...H(6.8,5.2,6.48),5,4.2],upf:[...H(.7,-7.4,.08),17,7.4],phone:[-17.8,-10,-.8,2,1.5],gnb:[-17.8,-7.4,-.8,2.9,2.2],gnb2:[-12.6,-7.4,-.8,2.9,2.2]};
+const FRAME={amf:[...H(-11.2,4.35,6.48),7.2,4.4],smf:[...H(6.8,4.3,6.48),4.9,3.9],upf:[...H(.7,-7.4,.08),17,7.4],phone:[-17.8,-10,-.8,2,1.5],gnb:[-17.8,-7.4,-.8,2.9,2.2],gnb2:[-12.6,-7.4,-.8,2.9,2.2]};
 for(const k in X)FRAME[k]=[...H(X[k],10.9,10.22),2.7,2.1];
 window.HALL_MAP={X,SPOT,FRAME,arc,N2,N4,
  // The two lanes: y, height, the direction, where the wrapper comes off or goes on, and the numbered gates.

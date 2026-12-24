@@ -19,6 +19,11 @@ for(const id of await page.evaluate(()=>Object.keys(CLOSEUPS))){await page.evalu
 await page.evaluate(()=>view.go('upf'));await tick();ok('no control outside close-ups',!await page.isVisible('#try'));
 await page.evaluate(()=>view.go('network'));await tick();ok('all close again',await page.evaluate(()=>['phone','base','internet',...Object.keys(CLOSEUPS)].every(p=>view.opened(p)===0)));
 await page.click('#enter');await tick();ok('enter the core',await cur()==='core');
+// no machine in the hall hides the name plate of another
+const PLATES={AUSF:[-19.5],UDM:[-15],UDR:[-10.6],PCF:[-6],CHF:[-1.8],NRF:[1.8],NSSF:[11.4],SCP:[15.7],NWDAF:[20]};
+for(const from of ['core','support','amf','smf']){await page.evaluate(id=>view.go(id),from);await tick();const hid=await page.evaluate(P=>Object.entries(P).filter(([,[x]])=>[-1,0,1].some(dx=>(x<0?[8.5,9.25,9.9]:[9.25,9.9]).some(z=>view.hidden(x+dx,z<9?8.94:9.44,z)))).map(p=>p[0]),PLATES);
+ ok('plates hidden seen from '+from+': '+hid,!hid.length||from!=='core'&&from!=='support'&&hid.every(h=>!['UDR','UDM','PCF'].includes(h)))}
+await page.evaluate(()=>view.go('core'));await tick();
 // one phone's story plays at the core only
 const now=()=>page.evaluate(()=>{const e=document.getElementById('now');return e.hidden?'':e.lastElementChild.textContent});
 if(reduce){const a=await now();await tick(300);ok('the story stands still',a===await now()&&a.startsWith('Packets flow'))}
