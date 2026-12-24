@@ -14,7 +14,7 @@
 <div id="load" role="status">Loading the city…</div>
 <section id="search" role="dialog" aria-label="Search" hidden><div class="row top"><input id="query" type="search" placeholder="Try UPF, tunnel or paging" aria-label="Search parts and terms" autocomplete="off"><button id="closesearch">Close</button></div><div id="results"></div></section>
 <main id="panel">
-<section id="place"><div id="about" aria-live="polite"><div class="row top"><h1 id="heading"></h1><button id="more" aria-pressed="false" title="Show the technical detail">Expert</button></div><p id="text"></p></div><p id="expert" hidden></p>
+<section id="place"><div id="about" aria-live="polite"><div class="row top"><h1 id="heading"></h1><button id="more" aria-pressed="false" title="Show the technical detail">Expert</button></div><p id="text"></p></div><p id="now" hidden><b>Right now</b> <span></span></p><p id="expert" hidden></p>
 <div id="try" hidden><p id="trylabel"></p><div class="row" id="options" role="group" aria-labelledby="trylabel"></div><p id="readout" aria-live="polite"></p></div>
 <div class="row" id="actions"><button id="enter" class="main">Enter the core</button><button id="start">Step by step</button><button id="ride" title="Guided tour: what happens when you tap play">Tour</button></div>
 <nav id="parts" aria-label="Parts you can open"></nav></section>
@@ -38,6 +38,7 @@ function fail(why){if(document.getElementById('load')&&window.flat)flat(why);con
 addEventListener('error',e=>{if(e.message)fail(e.message);else if(e.target.tagName==='SCRIPT')fail('a file did not load')},true);
 addEventListener('unhandledrejection',e=>fail(String(e.reason&&e.reason.message||e.reason)));
 </script>
+<script src="hall.js"></script>
 <script src="places.js"></script>
 <script src="sequences.js"></script>
 <script src="closeups.js"></script>
@@ -47,5 +48,5 @@ addEventListener('unhandledrejection',e=>fail(String(e.reason&&e.reason.message|
 <script src="three-bundle.js"></script>
 <script src="city-model.js"></script>
 <script src="app.js"></script>
-<script src="core-board-model.js" async onload="window.boardReady&&boardReady()"></script>
+<script src="hall-model.js" async onload="window.boardReady&&boardReady()"></script>
 </body></html>

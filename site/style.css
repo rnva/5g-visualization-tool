@@ -33,6 +33,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #panel>section{width:min(600px,100%);max-height:52vh;overflow:auto;background:var(--card);border-radius:14px;padding:14px;display:grid;gap:10px;pointer-events:auto}
 h1{font-size:21px}#about .top{margin-bottom:6px;align-items:flex-start}#about .top button{padding:0 12px;font-size:14px}h2{font-size:18px}
 #expert,#sx,.facts{font-size:14px;border-radius:8px;background:var(--key);padding:10px 12px;margin:0;overflow-wrap:anywhere}
+#labels button{box-shadow:0 0 0 1px #ffffff00}.dim #labels button{box-shadow:0 0 0 1px #ffffff66}.dim #labels i{background:#ffffffb0}
+#now{font-size:14px;line-height:1.4;min-height:4.2em;flex-shrink:0;border-left:4px solid var(--violet);padding-left:10px}#now b{display:block;color:var(--violet)}
 #try{display:grid;gap:6px}#trylabel{font-size:14px;color:var(--soft)}#options button{min-height:40px;padding:0 11px;font-size:14px}#options button[aria-pressed=true]{background:var(--violet)}#readout{font-size:14px}#readout:empty{display:none}
 #parts{display:flex;flex-wrap:wrap;gap:6px}#parts button{min-height:44px;padding:0 12px;font-size:14px}
 #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
