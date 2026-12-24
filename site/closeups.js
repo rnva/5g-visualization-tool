@@ -5,6 +5,12 @@
 const C={orange:'#f26a1b',violet:'#8a63f0',teal:'#14a89a',red:'#d63a3a'};
 const along=(p,k)=>{let n=0;const l=p.slice(1).map((q,i)=>Math.hypot(...q.map((v,j)=>v-p[i][j]))),t=l.reduce((a,b)=>a+b);let d=Math.max(0,Math.min(1,k))*t;while(n<l.length-1&&d>l[n])d-=l[n++];const u=d/l[n];return p[n].map((v,j)=>v+(p[n+1][j]-v)*Math.min(1,u))};
 window.CLOSEUPS={
+ // the five steps in the phone; their moving parts are in packet.js
+ sdap:{label:'What are you sending?',options:[['Video','The label says video. It can wait a moment, because your phone stores a few seconds ahead.'],['Voice call','The label says call. It goes ahead of the rest, because a late word is a lost word.']]},
+ pdcp:{label:'Who is looking?',options:[['Your phone','It has the key, so it can see the packet inside the box.'],['A listener','Without the key, only scrambled data. The label stays readable, but not what is inside.']]},
+ rlc:{label:'What happens on the way?',options:[['Nothing lost','All three pieces arrive, and the base station joins them again.'],['One piece lost','Piece 7b goes missing. Only 7b is sent again, not the whole packet.']]},
+ mac:{label:'How busy is the area?',options:[['Quiet','The pieces go out one after another. Orange marks the slots this phone was given.'],['Busy','Other phones, in grey, get slots too. Your pieces wait their turn, so sending takes longer.']]},
+ phy:{label:'How good is the signal?',options:[['Strong','Up to 8 bits in each symbol. The same 32 bits need only 4 symbols.'],['Weak','Only 2 bits in each symbol, which is easier to hear. The same 32 bits need 16 symbols.']]},
  keys:{rest:8,tick(k,t){t%=13;for(let i=0;i<9;i++){k.grow('keys_k'+i,i?k.ease((t-i*.9)/.5):1)}}},
  air:{rest:9,label:'Subcarrier spacing',options:[['15 kHz','1 slot in each millisecond.'],['30 kHz','2 slots of 0.5 ms. Common in mid-band city networks.'],['60 kHz','4 slots of 0.25 ms.'],['120 kHz','8 slots of 0.125 ms. Used in the high bands.']],
   tick(k,t,o){t%=11;const across=2**o,rows=16/across,w=8/across,d=4.9/rows,who=[C.orange,C.violet,C.teal];

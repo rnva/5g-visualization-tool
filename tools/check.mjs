@@ -16,6 +16,9 @@ for(const [id,place] of [['modem','phone'],['du','base'],['edge','internet']]){a
 for(const id of await page.evaluate(()=>Object.keys(CLOSEUPS))){await page.evaluate(id=>view.go(id),id);await tick(60);ok(id+' stands up',await page.evaluate(id=>view.opened(id),id)===1);
  const n=await page.locator('#options button:visible').count();ok(id+' options',n===await page.evaluate(id=>CLOSEUPS[id].options?.length||0,id));
  for(let i=0;i<n;i++){await page.locator('#options button').nth(i).click();await tick(160);ok(id+' option '+i,await page.evaluate(([id,i])=>document.getElementById('readout').textContent===CLOSEUPS[id].options[i][1]&&document.querySelectorAll('#options button')[i].getAttribute('aria-pressed')==='true',[id,i]))}if(!n)await tick(200)}
+// the packet steps: the line in the panel follows the packet through all seven rows
+await page.evaluate(()=>view.go('layers'));await tick(60);if(reduce)ok('no moving line with reduced motion',!await page.isVisible('#now'));else{const said=new Set();for(let i=0;i<30;i++){await tick(18);said.add(await page.evaluate(()=>document.getElementById('now').lastElementChild.textContent))}ok('the line follows the packet: '+said.size,said.size===7)}
+await page.evaluate(()=>view.go('rlc'));await tick(5);ok('the line stays in the overview',!await page.isVisible('#now'));
 await page.evaluate(()=>view.go('upf'));await tick();ok('no control outside close-ups',!await page.isVisible('#try'));
 await page.evaluate(()=>view.go('network'));await tick();ok('all close again',await page.evaluate(()=>['phone','base','internet',...Object.keys(CLOSEUPS)].every(p=>view.opened(p)===0)));
 await page.click('#enter');await tick();ok('enter the core',await cur()==='core');
