@@ -44,6 +44,10 @@ for(const [from,to,k] of [['network','core',.93],['core','upf',.95],['upf','core
 await page.evaluate(()=>view.go('core'));await tick();await page.click('#start');
 for(const id of ['registration','authentication','session','packet','idle','handover']){await page.click('#seq-'+id);if(await page.getAttribute('#seqmore','aria-pressed')==='false')await page.click('#seqmore');let n=0;for(;;){n++;await tick(12);const top=await page.evaluate("document.getElementById('seq').getBoundingClientRect().top");ok(id+' panel fits',top>60);const last=await page.textContent('#next')==='Finish';await page.click('#next');if(last)break}ok(id+' returns to the list',await page.isVisible('#menu'));console.log(id,n,'steps')}
 await page.click('#seq-session');await tick(5);await page.click('#trail button:first-child');await tick();ok('the trail leaves a sequence',await cur()==='network'&&await page.isVisible('#place')&&!await page.isVisible('#seq'));
+// the lanes and the rules are dark or lit as the text of each step says: [sequence, step, lane up, lane down, rules]
+for(const [q,k,...want] of [[0,0,0,0,0],[0,7,0,0,0],[2,3,0,0,0],[2,4,1,0,1],[2,9,1,1,1],[3,0,1,1,1],[4,1,1,1,1],[4,3,0,0,1],[4,9,1,1,1],[5,5,1,1,1]]){await page.evaluate(([q,k])=>{view.begin(q,true);view.open(k,true)},[q,k]);await tick(200);
+ const got=await page.evaluate(()=>['LaneUp','LaneDown','RuleStrip'].map(n=>view.lit(n)));ok(`lanes in sequence ${q+1}, step ${k+1}: ${got}`,got.every((v,i)=>v===!!want[i]))}
+await page.evaluate(()=>view.go('network',{now:true}));await tick(5);
 // layers
 const closed=async name=>ok(name,await page.evaluate("view.lens===null&&view.tour===-1")&&await page.isVisible('#place'));
 await page.evaluate(()=>view.layersReady);await page.evaluate(()=>view.go('upf'));await tick();
